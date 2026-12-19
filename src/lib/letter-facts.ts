@@ -37,7 +37,11 @@ function isGenericBoilerplate(text: string | null | undefined): boolean {
   return (
     low.includes("account information, balance, dates, and status are inaccurate") ||
     low.includes("verify every reported field with original documentation") ||
-    low.includes("inaccurate / unverifiable reporting")
+    low.includes("inaccurate / unverifiable reporting") ||
+    // Reject self-defeating AI "comparisons" where another bureau AGREES on the same negative mark!
+    /\bin the same month\b|\balso (shows|reports|indicates)\b|\bboth (show|report|indicate)\b|\bsame (late|delinquency|status)\b/.test(
+      low
+    )
   );
 }
 
