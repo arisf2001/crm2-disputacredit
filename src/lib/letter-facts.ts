@@ -184,13 +184,15 @@ function buildEvidenceList(docs: LetterDocInfo[]): string {
     ID_BACK: "Government-issued Photo Identification (back)",
     PROOF_OF_ADDRESS: "Proof of Current Residential Address (utility bill/statement)",
     SSN_CARD: "Social Security Number Verification Document",
-    POA: "Signed Power of Attorney / Authorization",
   };
   const lines: string[] = [];
+  const seen = new Set<string>();
   for (const d of docs) {
-    if (d.type === "SIGNATURE") continue;
-    const label = docLabels[d.type] || d.type;
-    lines.push(`- ${label} (${d.fileName})`);
+    if (d.type === "SIGNATURE" || d.type === "POA") continue;
+    const label = docLabels[d.type];
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    lines.push(`- ${label}`);
   }
   lines.push(
     "- Three-Bureau Consumer Credit Report excerpts documenting the exact reported fields cited above."
@@ -264,11 +266,21 @@ export function buildPrecisionLetterFields(opts: {
   const bLabel = bureauDisplayName(bureau);
   const primary = groupItems[0];
   const evidenceList = buildEvidenceList(docs);
+  const docLabelsShort: Record<string, string> = {
+    ID_FRONT: "Government-issued Photo ID",
+    ID_BACK: "Photo ID (back)",
+    PROOF_OF_ADDRESS: "Proof of Current Address",
+    SSN_CARD: "SSN Verification Document",
+  };
   const docSummary =
-    docs
-      .filter((d) => d.type !== "SIGNATURE")
-      .map((d) => d.fileName)
-      .join(", ") || "Identity and address verification enclosed";
+    Array.from(
+      new Set(
+        docs
+          .filter((d) => d.type !== "SIGNATURE" && d.type !== "POA")
+          .map((d) => docLabelsShort[d.type])
+          .filter(Boolean)
+      )
+    ).join(", ") || "Identity and address verification enclosed";
 
   const accountsList = groupItems
     .map((it) => {
@@ -367,10 +379,31 @@ export function buildPrecisionLetterFields(opts: {
     const diffs = findCrossBureauContradictions(it, allClientItems, scope);
     const comparisonParts: string[] = [];
     if (customReason) comparisonParts.push(customReason);
-    if (diffs.length > 0) comparisonParts.push(...diffs);
-    if (!it.dofd && delinquent && (templateCode === "MASTER_P06" || templateCode === "MASTER_P07" || templateCode === "MASTER_P08")) {
+    const customLow = (customReason || "").toLowerCase();
+    for (const d of diffs) {
+      // Avoid repeating a bureau/field comparison already stated in customReason
+      const mentionsSame =
+        (/account status/i.test(d) && /(account status|derogatory|closed date|paid)/i.test(customLow) && /(experian|equifax|transunion)/i.test(customLow)) ||
+        (/last payment date/i.test(d) && /last payment/i.test(customLow)) ||
+        (/date opened/i.test(d) && /date opened/i.test(customLow)) ||
+        (/date of last activity/i.test(d) && /(dla|last activity)/i.test(customLow)) ||
+        (/balance/i.test(d) && /balance/i.test(customLow));
+      if (!mentionsSame) {
+        comparisonParts.push(d);
+      }
+    }
+    if (
+      !it.dofd &&
+      delinquent &&
+      !/dofd|date of first delinquency/i.test(customLow) &&
+      (templateCode === "MASTER_P06" ||
+        templateCode === "MASTER_P07" ||
+        templateCode === "MASTER_P08" ||
+        templateCode.startsWith("PRO_C07") ||
+        templateCode.startsWith("PRO_D01"))
+    ) {
       comparisonParts.push(
-        `${bLabel} omits a verified Date of First Delinquency (DOFD) required to validate the statutory reporting period.`
+        `The consumer report view does not display a Date of First Delinquency (DOFD); while omission from a consumer view does not by itself prove an inaccurate DOFD, I request verification of the exact DOFD on file to confirm compliance with 15 U.S.C. § 1681c(c).`
       );
     }
     const comparisonText =

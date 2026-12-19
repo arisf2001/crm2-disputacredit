@@ -359,7 +359,15 @@ Rules:
 3. Include ONLY NEGATIVE / DEROGATORY items: Hard Inquiries, Late Payments, Third-Party Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts. NEVER include OPEN accounts in good standing (Payment Status: Current with 30d:0 60d:0 90d:0 late payments) — list those ONLY in openAccountCreditors!
 4. Category distinction: use COLLECTION ONLY for third-party debt collection agencies (e.g. Portfolio Recovery, Midland, LVNV, Convergent). Use CHARGE_OFF or CLOSED_ACCOUNT for original creditors/banks (e.g. JPMCB, Chase, Capital One, Wells Fargo, Comenity, Synchrony, Bank of America).
 5. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account.
-6. In specificReason, cite ONLY real facts and real cross-bureau CONTRADICTIONS for the SAME account number (ignore day-01 month normalization like 04/01/2023 vs 04/13/2023). NEVER cite another bureau that AGREES with the negative mark (never write "while Experian indicates a late payment in the same month" or "both bureaus report..."). If bureaus agree on the late payment, cite a DIFFERENT conflicting field (such as DLA, Closed Date, Balance, or missing DOFD) or state that the specific late notation lacks verifiable payment-record substantiation. Never fabricate facts and never refer to Metro 2 as a federal law.`;
+6. In specificReason, cite ONLY real facts and real cross-bureau CONTRADICTIONS for the SAME account number (ignore day-01 month normalization like 04/01/2023 vs 04/13/2023). NEVER cite another bureau that AGREES with the negative mark (never write "while Experian indicates a late payment in the same month" or "both bureaus report..."). If bureaus agree on the late payment, cite a DIFFERENT conflicting field (such as DLA, Closed Date, Balance, or a verification point) or state that the specific late notation lacks verifiable payment-record substantiation. Never fabricate facts and never refer to Metro 2 as a federal law.
+7. Mandatory legal/factual precision audit rules (NEVER make false contradiction claims):
+   - Balance $0 is NOT a contradiction with a charge-off (a paid or settled charge-off lawfully reports a $0 current balance).
+   - Status "Paid" or "Closed" is NOT automatically contradictory to a historical charge-off classification.
+   - Payment Status "Collection/Chargeoff" is disputable only by verifying whether the classification accurately reflects the account's actual history.
+   - A Closed Date requires verification against original creditor records and other verifiable data (never assert it is automatically false without evidence).
+   - A Last Payment Date after a Closed Date is NOT automatically incorrect; frame it as an investigation point to verify what that date represents and whether a payment occurred on that date.
+   - Late counters of 30d:0 60d:0 90d:0 do NOT by themselves prove no charge-off occurred (late counters and charge-off history are separate fields).
+   - A non-visible DOFD on a consumer report view is a point of investigation to verify the DOFD on file, NOT proof by itself that the DOFD is wrong.`;
 
   const modelsToTry = Array.from(new Set([model, "gpt-4o-mini"]));
   let content: string | null = null;
