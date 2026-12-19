@@ -5,6 +5,7 @@ import { BUREAU_INFO } from "@/lib/format";
 import { generateDisputeLetterPdf } from "@/lib/pdf-generator";
 import { hasPermission } from "@/lib/permissions";
 import { logAudit, createNotification } from "@/lib/audit";
+import { resolveActiveTemplateCode } from "@/lib/template-resolver";
 
 function formatClientAddress(c: {
   address?: string | null;
@@ -74,7 +75,14 @@ export async function POST(req: Request) {
   }
 
   const templates = await prisma.letterTemplate.findMany();
+  if (templates.length === 0) {
+    return NextResponse.json(
+      { error: "No hay plantillas activas en la biblioteca. Agrega al menos una plantilla." },
+      { status: 400 }
+    );
+  }
   const tplMap = new Map(templates.map((t) => [t.code, t.bodyText]));
+  const availableCodes = new Set(templates.map((t) => t.code));
   const round = client.currentRound || 1;
   const latestReportId = client.reports[0]?.id || null;
   const todayStr = new Date().toLocaleDateString("en-US", {
@@ -104,71 +112,79 @@ export async function POST(req: Request) {
     bodyText: string;
   }> = [];
 
-  // 1. Update Letters (one per bureau involved)
-  const updateTpl =
-    tplMap.get("UPDATE_LETTER") ||
-    "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\n{{DATE}}\n\nRE: PERSONAL INFORMATION UPDATE";
-
+  // 1. Update Letters ONLY if UPDATE_LETTER template still exists in library
+  const updateTpl = tplMap.get("UPDATE_LETTER");
   const involvedBureaus = Array.from(new Set(client.items.map((i) => i.bureau)));
-  for (const b of involvedBureaus) {
-    const bInfo = BUREAU_INFO[b];
-    if (!bInfo) continue;
-    const bureauLabel =
-      b === "EQUIFAX" ? "Equifax" : b === "EXPERIAN" ? "Experian" : "TransUnion";
-    specs.push({
-      title: `UPDATE LETTER ${bureauLabel}.pdf`,
-      recipientType: "BUREAU",
-      recipientName: bInfo.name,
-      recipientAddress: bInfo.address,
-      bureau: b,
-      templateUsed: "UPDATE_LETTER",
-      itemIds: [],
-      bodyText: renderTemplate(updateTpl, {
-        CLIENT_NAME: client.fullName.toUpperCase(),
-        CLIENT_ADDRESS: clientAddr.toUpperCase(),
-        CLIENT_SSN4: client.ssnLast4 || "XXXX",
-        CLIENT_DOB: client.dob || "On file",
-        RECIPIENT_NAME: bInfo.name.toUpperCase(),
-        RECIPIENT_ADDRESS: bInfo.address.toUpperCase(),
-        DATE: todayStr,
-        ACCOUNTS_LIST: "Personal Information Update",
-        REASON: "Remove outdated names, addresses, and inaccurate identifiers.",
-        INSTRUCTION: "Update file to reflect only current legal name and address.",
-      }),
-    });
+  if (updateTpl) {
+    for (const b of involvedBureaus) {
+      const bInfo = BUREAU_INFO[b];
+      if (!bInfo) continue;
+      const bureauLabel =
+        b === "EQUIFAX" ? "Equifax" : b === "EXPERIAN" ? "Experian" : "TransUnion";
+      specs.push({
+        title: `UPDATE LETTER ${bureauLabel}.pdf`,
+        recipientType: "BUREAU",
+        recipientName: bInfo.name,
+        recipientAddress: bInfo.address,
+        bureau: b,
+        templateUsed: "UPDATE_LETTER",
+        itemIds: [],
+        bodyText: renderTemplate(updateTpl, {
+          CLIENT_NAME: client.fullName.toUpperCase(),
+          CLIENT_ADDRESS: clientAddr.toUpperCase(),
+          CLIENT_SSN4: client.ssnLast4 || "XXXX",
+          CLIENT_DOB: client.dob || "On file",
+          RECIPIENT_NAME: bInfo.name.toUpperCase(),
+          RECIPIENT_ADDRESS: bInfo.address.toUpperCase(),
+          BUREAU_NAME: bInfo.name.toUpperCase(),
+          BUREAU_ADDRESS: bInfo.address.toUpperCase(),
+          DATE: todayStr,
+          ACCOUNTS_LIST: "Personal Information Update",
+          REASON: "Remove outdated names, addresses, and inaccurate identifiers.",
+          INSTRUCTION: "Update file to reflect only current legal name and address.",
+        }),
+      });
+    }
   }
 
-  // 2. Bureau letters for Inquiries and Late Payments (grouped by bureau + templateType)
+  // 2. Group items using ONLY active templates (auto-resolving any deleted templateType)
   const bureauGroups = new Map<string, typeof client.items>();
   const creditorGroups = new Map<string, typeof client.items>();
 
   for (const item of client.items) {
+    const activeTpl =
+      resolveActiveTemplateCode(item.templateType, item.category, round, availableCodes) ||
+      Array.from(availableCodes)[0];
+    const effectiveItem = { ...item, templateType: activeTpl };
+
     if (groupingMode === "BY_ACCOUNT") {
-      const key = `${item.bureau}::${item.templateType}::${item.id}`;
-      bureauGroups.set(key, [item]);
+      const key = `${effectiveItem.bureau}::${activeTpl}::${effectiveItem.id}`;
+      bureauGroups.set(key, [effectiveItem]);
     } else if (groupingMode === "BY_BUREAU") {
-      const key = `${item.bureau}::PPL_R${round}`;
-      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+      const bureauTpl =
+        resolveActiveTemplateCode(activeTpl, effectiveItem.category, round, availableCodes) || activeTpl;
+      const key = `${effectiveItem.bureau}::${bureauTpl}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), effectiveItem]);
     } else if (groupingMode === "BY_TYPE") {
-      const key = `${item.bureau}::${item.category}`;
-      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+      const key = `${effectiveItem.bureau}::${activeTpl}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), effectiveItem]);
     } else if (groupingMode === "BY_CREDITOR") {
-      const normCred = item.creditorName.trim().toUpperCase();
-      creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), item]);
+      const normCred = effectiveItem.creditorName.trim().toUpperCase();
+      creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), effectiveItem]);
     } else if (groupingMode === "BY_ROUND") {
-      const key = `${item.bureau}::ROUND_${round}`;
-      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+      const key = `${effectiveItem.bureau}::${activeTpl}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), effectiveItem]);
     } else if (
-      item.templateType.startsWith("MASTER_") ||
-      item.category === "HARD_INQUIRY" ||
-      item.category === "LATE_PAYMENT" ||
-      item.category === "PERSONAL_INFO"
+      activeTpl.startsWith("MASTER_") ||
+      effectiveItem.category === "HARD_INQUIRY" ||
+      effectiveItem.category === "LATE_PAYMENT" ||
+      effectiveItem.category === "PERSONAL_INFO"
     ) {
-      const key = `${item.bureau}::${item.templateType}`;
-      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+      const key = `${effectiveItem.bureau}::${activeTpl}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), effectiveItem]);
     } else {
-      const normCred = item.creditorName.trim().toUpperCase();
-      creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), item]);
+      const normCred = effectiveItem.creditorName.trim().toUpperCase();
+      creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), effectiveItem]);
     }
   }
 
@@ -182,7 +198,10 @@ export async function POST(req: Request) {
         : bureau === "EXPERIAN"
           ? "Experian"
           : "TransUnion";
-    const tplBody = tplMap.get(tplCode) || tplMap.get("PPL_R1") || "";
+    const resolvedCode =
+      resolveActiveTemplateCode(tplCode, groupItems[0]?.category || "OTHER", round, availableCodes) ||
+      Array.from(availableCodes)[0];
+    const tplBody = tplMap.get(resolvedCode) || "";
     const accountsList = groupItems
       .map(
         (it) =>
@@ -252,10 +271,13 @@ export async function POST(req: Request) {
 
   for (const [credName, groupItems] of creditorGroups.entries()) {
     const tplCode =
-      round >= 2
-        ? "PPL_AGRESIVO_R2"
-        : groupItems[0]?.templateType || "PPL_R1";
-    const tplBody = tplMap.get(tplCode) || tplMap.get("PPL_R1") || "";
+      resolveActiveTemplateCode(
+        groupItems[0]?.templateType,
+        groupItems[0]?.category || "OTHER",
+        round,
+        availableCodes
+      ) || Array.from(availableCodes)[0];
+    const tplBody = tplMap.get(tplCode) || "";
     const firstAddr =
       groupItems.find((i) => i.creditorAddress)?.creditorAddress ||
       BUREAU_INFO[groupItems[0].bureau]?.address ||

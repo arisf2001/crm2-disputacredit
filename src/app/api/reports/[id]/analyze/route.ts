@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { analyzeCreditReportWithAI } from "@/lib/analyzer";
 import { decryptSecretField } from "@/lib/crypto-config";
 import { logAudit, createNotification } from "@/lib/audit";
+import { resolveActiveTemplateCode } from "@/lib/template-resolver";
 
 export async function POST(
   req: Request,
@@ -53,6 +54,8 @@ export async function POST(
     await prisma.negativeItem.deleteMany({ where: { reportId: id } });
 
     if (result.items.length > 0) {
+      const existingTpls = await prisma.letterTemplate.findMany({ select: { code: true } });
+      const activeCodes = new Set(existingTpls.map((t) => t.code));
       await prisma.negativeItem.createMany({
         data: result.items.map((item) => ({
           reportId: id,
@@ -74,7 +77,9 @@ export async function POST(
           nonDisputableReason: item.nonDisputableReason || null,
           selected: item.isDisputable,
           approvalStatus: "PENDING",
-          templateType: item.templateType,
+          templateType:
+            resolveActiveTemplateCode(item.templateType, item.category, round, activeCodes) ||
+            item.templateType,
           reason: item.reason,
           instruction: item.instruction,
           round,
