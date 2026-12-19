@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { hashPassword } from "./auth";
+import { MASTER_ENGLISH_TEMPLATES } from "./master-templates";
 
 const DEFAULT_TEMPLATES = [
   {
@@ -230,6 +231,22 @@ export async function ensureSeeded() {
           category: tpl.category,
           isNative: true,
           fileName: tpl.fileName,
+          bodyText: tpl.bodyText,
+        },
+      });
+    }
+
+    for (const tpl of MASTER_ENGLISH_TEMPLATES) {
+      await prisma.letterTemplate.upsert({
+        where: { code: tpl.code },
+        update: {},
+        create: {
+          code: tpl.code,
+          name: tpl.name,
+          round: tpl.round,
+          category: tpl.category,
+          isNative: true,
+          fileName: `${tpl.code}.pdf`,
           bodyText: tpl.bodyText,
         },
       });

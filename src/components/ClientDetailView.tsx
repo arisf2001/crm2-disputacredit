@@ -1017,11 +1017,38 @@ export function ClientDetailView({
                               updateItem(item.id, { templateType: e.target.value })
                             }
                           >
-                            <option value="PPL_R1">PPL R1</option>
-                            <option value="PPL_AGRESIVO_R2">PPL AGRESIVO R2</option>
-                            <option value="INQUIRIES_R1">Inquiries R1</option>
-                            <option value="LATEPAYMENT_R1">Latepayment R1</option>
-                            <option value="UPDATE_LETTER">Update letter</option>
+                            <optgroup label="Plantillas estándar">
+                              <option value="PPL_R1">PPL R1</option>
+                              <option value="PPL_AGRESIVO_R2">PPL AGRESIVO R2</option>
+                              <option value="INQUIRIES_R1">Inquiries R1</option>
+                              <option value="LATEPAYMENT_R1">Latepayment R1</option>
+                              <option value="UPDATE_LETTER">Update letter</option>
+                            </optgroup>
+                            <optgroup label="Master Inglés — Ronda 1 (P01–P15)">
+                              <option value="MASTER_P01">P01 — Personal Information Inaccuracy</option>
+                              <option value="MASTER_P02">P02 — Account Does Not Belong</option>
+                              <option value="MASTER_P03">P03 — Duplicate Account Reporting</option>
+                              <option value="MASTER_P04">P04 — Incorrect Balance</option>
+                              <option value="MASTER_P05">P05 — Incorrect Payment History</option>
+                              <option value="MASTER_P06">P06 — DOFD / Re-Aging</option>
+                              <option value="MASTER_P07">P07 — Charge-Off Reporting</option>
+                              <option value="MASTER_P08">P08 — Collection Account</option>
+                              <option value="MASTER_P09">P09 — Unrecognized Hard Inquiry</option>
+                              <option value="MASTER_P10">P10 — Closed Account Status</option>
+                              <option value="MASTER_P11">P11 — Identity Theft (Block)</option>
+                              <option value="MASTER_P12">P12 — Obsolete Information</option>
+                              <option value="MASTER_P13">P13 — Contradictory Across Bureaus</option>
+                              <option value="MASTER_P14">P14 — Unsolicited Credit Card</option>
+                              <option value="MASTER_P15">P15 — Inadequate Reinvestigation</option>
+                            </optgroup>
+                            <optgroup label="Master Inglés — Ronda 2 (S01–S06)">
+                              <option value="MASTER_S01">S01 — Second Round: Account Verified</option>
+                              <option value="MASTER_S02">S02 — Second Round: Partial Correction</option>
+                              <option value="MASTER_S03">S03 — Method of Verification (§1681i(a)(7))</option>
+                              <option value="MASTER_S04">S04 — No Results Received</option>
+                              <option value="MASTER_S05">S05 — Frivolous / Irrelevant Notice</option>
+                              <option value="MASTER_S06">S06 — Supplemental New Evidence</option>
+                            </optgroup>
                           </select>
                         </div>
                         <div className="flex items-end">

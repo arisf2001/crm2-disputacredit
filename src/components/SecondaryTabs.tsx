@@ -1004,16 +1004,19 @@ export function TemplatesTab({ onToast }: { onToast: (msg: string) => void }) {
         )}
       </div>
 
-      {/* Letter templates list */}
-      <div className="crm-card p-6 divide-y divide-slate-100 dark:divide-slate-800">
-        {letterTemplates.map((tpl) => (
+      {/* Letter templates separated into Standard/Custom + Master English R1 (P01-P15) + Master English R2 (S01-S06) */}
+      {(() => {
+        const standardTpls = letterTemplates.filter((t) => !t.code.startsWith("MASTER_"));
+        const masterR1 = letterTemplates.filter((t) => t.code.startsWith("MASTER_P"));
+        const masterR2 = letterTemplates.filter((t) => t.code.startsWith("MASTER_S"));
+        const renderRow = (tpl: (typeof letterTemplates)[number], badge: string) => (
           <div
             key={tpl.id}
             className="py-3.5 flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-lg bg-[#0F1B3D] text-white text-xs font-bold flex items-center justify-center">
-                R{tpl.round}
+                {tpl.code.startsWith("MASTER_") ? tpl.code.replace("MASTER_", "") : `R${tpl.round}`}
               </span>
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white">
@@ -1026,7 +1029,7 @@ export function TemplatesTab({ onToast }: { onToast: (msg: string) => void }) {
             </div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {tpl.isNative ? "Nativa" : "Propia"}
+                {badge}
               </span>
               <button
                 type="button"
@@ -1044,8 +1047,43 @@ export function TemplatesTab({ onToast }: { onToast: (msg: string) => void }) {
               </button>
             </div>
           </div>
-        ))}
-      </div>
+        );
+
+        return (
+          <div className="space-y-5">
+            <div className="crm-card p-6 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Plantillas estándar y propias ({standardTpls.length})
+              </div>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {standardTpls.map((tpl) => renderRow(tpl, tpl.isNative ? "Nativa" : "Propia"))}
+              </div>
+            </div>
+
+            {masterR1.length > 0 && (
+              <div className="crm-card p-6 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                  Biblioteca Master en Inglés — Primera Ronda (P01–P15 · {masterR1.length} plantillas)
+                </div>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {masterR1.map((tpl) => renderRow(tpl, "Master R1 · EN"))}
+                </div>
+              </div>
+            )}
+
+            {masterR2.length > 0 && (
+              <div className="crm-card p-6 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Biblioteca Master en Inglés — Segunda Ronda (S01–S06 · {masterR2.length} plantillas)
+                </div>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {masterR2.map((tpl) => renderRow(tpl, "Master R2 · EN"))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {editingTpl && (
         <div
