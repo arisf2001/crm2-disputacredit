@@ -150,22 +150,36 @@ Sincerely,
 {{CLIENT_ADDRESS}}
 SSN (Last 4): XXX-XX-{{CLIENT_SSN4}} | DOB: {{CLIENT_DOB}}
 
+{{DATE}}
+
 {{RECIPIENT_NAME}}
 {{RECIPIENT_ADDRESS}}
 
-{{DATE}}
-
-RE: PERSONAL INFORMATION UPDATE & REMOVAL OF INACCURATE IDENTIFIERS
+RE: FORMAL REQUEST TO CORRECT PERSONAL IDENTIFYING INFORMATION AND REMOVE INACCURATE IDENTIFIERS
 
 To Whom It May Concern:
 
-I am requesting that you update my personal identifying information on my credit file to reflect ONLY my current legal name and current residential address shown above.
+I am requesting a review and correction of the personal identifying information associated with my {{BUREAU_LABEL}} consumer credit file.
 
-Please remove all outdated, misspelled, or inaccurate name variations, previous addresses, incorrect phone numbers, and obsolete employers currently appearing on my credit report.
+My current legal name and current residential address are:
 
-Enclosed are clear copies of my government-issued photo ID, Social Security card, and a current utility bill/statement verifying my residential address.
+- Legal Name: {{CLIENT_NAME_PROPER}}
+- Current Residential Address: {{CLIENT_ADDRESS_LINE}}
 
-Please send me an updated copy of my credit profile once these corrections are completed.
+Please investigate the personal identifiers currently appearing in my credit file and remove or correct any information that is inaccurate, misspelled, duplicated, obsolete, or cannot be reasonably verified as belonging to me.
+
+This request includes, but is not limited to:
+
+1. Incorrect or misspelled name variations.
+2. Addresses that are inaccurate or incorrectly associated with my identity.
+3. Incorrect or unrelated telephone numbers.
+4. Employers that are inaccurate or incorrectly associated with my credit file.
+
+I am not requesting the removal of information merely because it is historical if it is accurate and properly associated with me. I am specifically disputing identifiers that are inaccurate, unverifiable, or improperly attributed to my consumer file.
+
+Enclosed are copies of my government-issued photo identification, Social Security card, and a recent utility bill or statement verifying my current residential address.
+
+Please conduct the appropriate review, correct or remove the disputed information as warranted, and provide written confirmation of the results along with an updated copy of my credit report.
 
 Sincerely,
 

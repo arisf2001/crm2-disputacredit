@@ -147,17 +147,27 @@ export async function POST(req: Request) {
         itemIds: [],
         bodyText: renderTemplate(updateTpl, {
           CLIENT_NAME: client.fullName.toUpperCase(),
+          CLIENT_NAME_PROPER: client.fullName
+            .split(/\s+/)
+            .map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ""))
+            .join(" "),
           CLIENT_ADDRESS: clientAddr.toUpperCase(),
+          CLIENT_ADDRESS_LINE: clientAddr
+            .split(/\n+/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .join(", "),
           CLIENT_SSN4: client.ssnLast4 || "XXXX",
           CLIENT_DOB: client.dob || "On file",
           RECIPIENT_NAME: bInfo.name.toUpperCase(),
           RECIPIENT_ADDRESS: bInfo.address.toUpperCase(),
           BUREAU_NAME: bInfo.name.toUpperCase(),
+          BUREAU_LABEL: bureauLabel,
           BUREAU_ADDRESS: bInfo.address.toUpperCase(),
           DATE: todayStr,
           ACCOUNTS_LIST: "Personal Information Update",
-          REASON: "Remove outdated names, addresses, and inaccurate identifiers.",
-          INSTRUCTION: "Update file to reflect only current legal name and address.",
+          REASON: "Correct inaccurate, misspelled, duplicated, or unverifiable personal identifiers.",
+          INSTRUCTION: "Review and correct or remove inaccurate identifiers and provide written confirmation with an updated report.",
         }),
       });
     }
