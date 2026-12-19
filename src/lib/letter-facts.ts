@@ -49,26 +49,17 @@ function extractDigits(val: string | null | undefined): string {
   return (val || "").replace(/[^0-9]/g, "");
 }
 
-/**
- * Checks whether two account numbers could refer to the SAME tradeline.
- * Rejects comparing different accounts from the same creditor (e.g. ****2564 vs ****7590).
- */
 function accountsCanMatch(a: string | null, b: string | null): boolean {
   const da = extractDigits(a);
   const db = extractDigits(b);
   if (!da || !db) return true;
   if (da === db) return true;
-  // If both show at least 4 digits and neither is a substring of the other, they are different cards/loans
   if (da.length >= 4 && db.length >= 4) {
     return da.includes(db) || db.includes(da);
   }
   return false;
 }
 
-/**
- * Returns true if two MM/DD/YYYY dates are the same month & year where one bureau
- * normalized the day to "01" (e.g. 04/01/2023 vs 04/13/2023 — NOT a legal discrepancy).
- */
 function isSameMonthNormalized(d1: string, d2: string): boolean {
   const m1 = d1.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
   const m2 = d2.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
@@ -86,14 +77,6 @@ function isDelinquentCategory(category: string, statusText: string | null): bool
   return /charge[\s-]?off|collection|delinquent|past due|derogatory|repossession/.test(st);
 }
 
-/**
- * Finds real cross-bureau factual contradictions for the SAME account in the SAME report.
- * - Never compares against HARD_INQUIRY
- * - Never mixes items from different credit reports
- * - Never compares two different accounts from the same creditor
- * - Ignores day-01 month normalization between bureaus
- * - At most 1 sibling per bureau
- */
 function findCrossBureauContradictions(
   item: LetterItemFact,
   allClientItems: LetterItemFact[],
@@ -112,7 +95,6 @@ function findCrossBureauContradictions(
       accountsCanMatch(item.accountNumber, other.accountNumber)
   );
 
-  // Deduplicate to at most one sibling per bureau
   const byBureau = new Map<string, LetterItemFact>();
   for (const s of rawSiblings) {
     if (!byBureau.has(s.bureau)) byBureau.set(s.bureau, s);
@@ -132,7 +114,7 @@ function findCrossBureauContradictions(
         item.statusText.toLowerCase() !== sib.statusText.toLowerCase()
       ) {
         diffs.push(
-          `Account Status discrepancy: ${curB} reports "${item.statusText}", whereas ${sibB} reports "${sib.statusText}".`
+          `${curB} reports Account Status as "${item.statusText}", whereas ${sibB} reports "${sib.statusText}".`
         );
       }
     }
@@ -145,7 +127,7 @@ function findCrossBureauContradictions(
         !isSameMonthNormalized(item.dateOpened, sib.dateOpened)
       ) {
         diffs.push(
-          `Date Opened discrepancy: ${curB} reports ${item.dateOpened}, whereas ${sibB} reports ${sib.dateOpened}.`
+          `${curB} reports Date Opened as ${item.dateOpened}, whereas ${sibB} reports ${sib.dateOpened}.`
         );
       }
       if (
@@ -155,7 +137,7 @@ function findCrossBureauContradictions(
         !isSameMonthNormalized(item.dla, sib.dla)
       ) {
         diffs.push(
-          `Date of Last Activity (DLA) discrepancy: ${curB} reports ${item.dla}, whereas ${sibB} reports ${sib.dla}.`
+          `${curB} reports Date of Last Activity (DLA) as ${item.dla}, whereas ${sibB} reports ${sib.dla}.`
         );
       }
       if (
@@ -165,7 +147,7 @@ function findCrossBureauContradictions(
         !isSameMonthNormalized(item.dofd, sib.dofd)
       ) {
         diffs.push(
-          `Date of First Delinquency (DOFD) discrepancy: ${curB} reports ${item.dofd}, whereas ${sibB} reports ${sib.dofd}.`
+          `${curB} reports Date of First Delinquency (DOFD) as ${item.dofd}, whereas ${sibB} reports ${sib.dofd}.`
         );
       }
       if (
@@ -175,7 +157,7 @@ function findCrossBureauContradictions(
         !isSameMonthNormalized(item.lastPaymentDate, sib.lastPaymentDate)
       ) {
         diffs.push(
-          `Last Payment Date discrepancy: ${curB} reports ${item.lastPaymentDate}, whereas ${sibB} reports ${sib.lastPaymentDate}.`
+          `${curB} reports Last Payment Date as ${item.lastPaymentDate}, whereas ${sibB} reports ${sib.lastPaymentDate}.`
         );
       }
     }
@@ -183,7 +165,7 @@ function findCrossBureauContradictions(
     if (scope === "BALANCE" || scope === "ALL") {
       if (item.balance && sib.balance && item.balance !== sib.balance) {
         diffs.push(
-          `Reported Balance discrepancy: ${curB} reports ${item.balance}, whereas ${sibB} reports ${sib.balance}.`
+          `${curB} reports Balance as ${item.balance}, whereas ${sibB} reports ${sib.balance}.`
         );
       }
     }
@@ -207,11 +189,42 @@ function buildEvidenceList(docs: LetterDocInfo[]): string {
     lines.push(`- ${label} (${d.fileName})`);
   }
   lines.push(
-    "- Relevant Three-Bureau Consumer Credit Report excerpts documenting the reported fields cited above."
+    "- Three-Bureau Consumer Credit Report excerpts documenting the exact reported fields cited above."
   );
   return lines.join("\n");
 }
 
+function buildLegalBasis(templateCode: string, isDelinquent: boolean): string {
+  if (templateCode === "MASTER_P06" || templateCode === "MASTER_P12") {
+    return "FCRA § 611 (15 U.S.C. § 1681i — reasonable reinvestigation), FCRA § 605(c) (15 U.S.C. § 1681c(c) — lawful reporting period), and FCRA § 623(a)(5) (15 U.S.C. § 1681s-2(a)(5) — accurate DOFD reporting).";
+  }
+  if (templateCode === "MASTER_P09" || templateCode === "INQUIRIES_R1") {
+    return "FCRA § 604 (15 U.S.C. § 1681b — permissible purpose required) and FCRA § 611 (15 U.S.C. § 1681i — reasonable reinvestigation).";
+  }
+  if (templateCode === "MASTER_P11") {
+    return "FCRA § 605B (15 U.S.C. § 1681c-2 — identity theft blocking) and FCRA § 611 (15 U.S.C. § 1681i).";
+  }
+  if (templateCode === "MASTER_P14") {
+    return "Truth in Lending Act (15 U.S.C. § 1642), Regulation Z (12 C.F.R. § 1026.12(a)), and FCRA § 611 (15 U.S.C. § 1681i).";
+  }
+  if (templateCode === "MASTER_S03") {
+    return "FCRA § 611(a)(7) (15 U.S.C. § 1681i(a)(7) — description of reinvestigation procedure within 15 days).";
+  }
+  if (isDelinquent) {
+    return "FCRA § 611 (15 U.S.C. § 1681i — reasonable reinvestigation), FCRA § 623 (15 U.S.C. § 1681s-2 — furnisher accuracy duties), and FCRA § 605(c) (15 U.S.C. § 1681c(c) — DOFD reporting period).";
+  }
+  return "FCRA § 611 (15 U.S.C. § 1681i — reasonable reinvestigation of inaccurate or incomplete information) and FCRA § 623 (15 U.S.C. § 1681s-2 — furnisher accuracy duties).";
+}
+
+/**
+ * Builds every dispute item strictly following the 6-stage professional structure:
+ * 1. Report (Reporte)
+ * 2. Field Identification (Identificación del campo)
+ * 3. Comparison (Comparación)
+ * 4. Documentary Verification (Verificación documental)
+ * 5. Legal Basis (Fundamento legal)
+ * 6. Specific Request (Solicitud específica)
+ */
 export function buildPrecisionLetterFields(opts: {
   templateCode: string;
   bureau: string;
@@ -246,12 +259,19 @@ export function buildPrecisionLetterFields(opts: {
   };
   const bLabel = bureauDisplayName(bureau);
   const primary = groupItems[0];
+  const evidenceList = buildEvidenceList(docs);
+  const docSummary =
+    docs
+      .filter((d) => d.type !== "SIGNATURE")
+      .map((d) => d.fileName)
+      .join(", ") || "Identity and address verification enclosed";
 
   const accountsList = groupItems
     .map((it) => {
       const parts = [
         `${it.creditorName}`,
         it.accountNumber ? `Account #: ${it.accountNumber}` : null,
+        `Bureau: ${bLabel}`,
         it.statusText ? `Reported Status: ${it.statusText}` : null,
         it.dateOpened ? `Date Opened: ${it.dateOpened}` : null,
         it.dla ? `DLA: ${it.dla}` : null,
@@ -263,155 +283,120 @@ export function buildPrecisionLetterFields(opts: {
     .join("\n");
 
   const reportedLines: string[] = [];
-  const reasonLines: string[] = [];
+  const structuredDisputeBlocks: string[] = [];
   const correctLines: string[] = [];
 
   for (const it of groupItems) {
     const acctRef = `${it.creditorName}${it.accountNumber ? ` (Account #${it.accountNumber})` : ""}`;
-    const customReason = !isGenericBoilerplate(it.reason) && it.reason ? it.reason.trim() : null;
-    const customInstr = !isGenericBoilerplate(it.instruction) && it.instruction ? it.instruction.trim() : null;
+    const customReason =
+      !isGenericBoilerplate(it.reason) && it.reason ? it.reason.trim() : null;
+    const customInstr =
+      !isGenericBoilerplate(it.instruction) && it.instruction
+        ? it.instruction.trim()
+        : null;
+    const delinquent = isDelinquentCategory(it.category, it.statusText);
+
+    let scope: "STATUS" | "BALANCE" | "DATES" | "PAYMENT_HISTORY" | "ALL" = "ALL";
+    let fieldLabel = "Account Tradeline Fields";
+    let fieldValue = "";
+    let defaultRequest = "";
 
     if (templateCode === "MASTER_P10") {
-      const statusVal = it.statusText || "Closed / Derogatory status notation";
+      scope = "STATUS";
+      fieldLabel = "Account Status & Closure/Open Dates";
       const dateBits = [
         it.dateOpened ? `Date Opened: ${it.dateOpened}` : null,
-        it.dla ? `Date of Last Activity: ${it.dla}` : null,
+        it.dla ? `DLA: ${it.dla}` : null,
         it.lastPaymentDate ? `Last Payment: ${it.lastPaymentDate}` : null,
       ]
         .filter(Boolean)
         .join("; ");
-      reportedLines.push(
-        `- ${acctRef} on ${bLabel}: Account Status reported as "${statusVal}"${dateBits ? ` (${dateBits})` : ""}.`
-      );
-
-      const diffs = findCrossBureauContradictions(it, allClientItems, "STATUS");
-      const specifics: string[] = [];
-      if (customReason) specifics.push(customReason);
-      if (diffs.length > 0) specifics.push(...diffs);
-      if (specifics.length === 0) {
-        specifics.push(
-          `${bLabel} reports this closed account with status "${statusVal}" without accurately reflecting the verified closure standing and applicable open/closure dates${dateBits ? ` (${dateBits})` : ""}.`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Conduct a reasonable reinvestigation under 15 U.S.C. §1681i(a)(1), update the Account Status and closure/open date fields on ${bLabel} to accurately reflect the verified closed standing, or delete any unverified derogatory status notation under 15 U.S.C. §1681i(a)(5)(A).`
-      );
+      fieldValue = `Status: "${it.statusText || "Closed / Derogatory"}"${dateBits ? ` (${dateBits})` : ""}`;
+      defaultRequest = `Update the Account Status and closure/open date fields for ${acctRef} on ${bLabel} to reflect verified accurate records, or delete the unverified status notation under 15 U.S.C. §1681i(a)(5)(A), and provide written results with an updated report within 30 days.`;
     } else if (templateCode === "MASTER_P04") {
-      reportedLines.push(`- ${acctRef} on ${bLabel}: Reported Balance is ${it.balance || "unverified amount"}.`);
-      const diffs = findCrossBureauContradictions(it, allClientItems, "BALANCE");
-      const specifics = [...(customReason ? [customReason] : []), ...diffs];
-      if (specifics.length === 0) {
-        specifics.push(
-          `The reported balance (${it.balance || "listed amount"}) on ${bLabel} is not substantiated by an itemized accounting of principal, payments, credits, and adjustments.`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Verify the exact balance calculation with the furnisher and correct the Reported Balance field on ${bLabel}, or delete the unverified balance entry under 15 U.S.C. §1681i(a)(5)(A).`
-      );
+      scope = "BALANCE";
+      fieldLabel = "Reported Account Balance";
+      fieldValue = `Reported Balance: ${it.balance || "unverified amount"}`;
+      defaultRequest = `Verify the itemized balance calculation (principal, payments, credits, fees) for ${acctRef} on ${bLabel} and correct the Reported Balance field, or delete the unverified balance under 15 U.S.C. §1681i(a)(5)(A).`;
     } else if (templateCode === "MASTER_P05") {
-      reportedLines.push(
-        `- ${acctRef} on ${bLabel}: Payment history includes late-payment notations (Status: "${it.statusText || "Derogatory"}"; Last Payment: ${it.lastPaymentDate || "not specified"}; DLA: ${it.dla || "not specified"}).`
-      );
-      const diffs = findCrossBureauContradictions(it, allClientItems, "DATES");
-      const specifics = [...(customReason ? [customReason] : []), ...diffs];
-      if (specifics.length === 0) {
-        specifics.push(
-          `The monthly payment history and late-payment notations reported by ${bLabel} contain unverified delinquency entries inconsistent with the actual payment record.`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Reinvestigate the specific monthly payment history codes and payment dates on ${bLabel}; remove or correct any late-payment notation that cannot be verified as accurate and complete.`
-      );
+      scope = "DATES";
+      fieldLabel = "Monthly Payment History & Late-Payment Notations";
+      fieldValue = `Status/Late History: "${it.statusText || "Late payment notation"}"${it.lastPaymentDate ? `; Last Payment: ${it.lastPaymentDate}` : ""}${it.dla ? `; DLA: ${it.dla}` : ""}`;
+      defaultRequest = `Reinvestigate the specific monthly payment status codes and late-payment notations for ${acctRef} on ${bLabel}; correct or remove any late-payment entry that cannot be verified as accurate and complete under 15 U.S.C. §1681i(a)(5)(A).`;
     } else if (templateCode === "MASTER_P06") {
-      reportedLines.push(
-        `- ${acctRef} on ${bLabel}: DOFD reported as ${it.dofd || "missing/omitted"} (Date Opened: ${it.dateOpened || "not specified"}; DLA: ${it.dla || "not specified"}).`
-      );
-      const diffs = findCrossBureauContradictions(it, allClientItems, "DATES");
-      const specifics = [...(customReason ? [customReason] : []), ...diffs];
-      if (specifics.length === 0) {
-        specifics.push(
-          `The Date of First Delinquency (DOFD) reported or omitted on ${bLabel} does not accurately establish the statutory 7-year reporting commencement date under 15 U.S.C. §1681c(c) and §1681s-2(a)(5).`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Verify and report the exact original DOFD on ${bLabel} without re-aging, or delete the tradeline if the lawful DOFD cannot be verified.`
-      );
+      scope = "DATES";
+      fieldLabel = "Date of First Delinquency (DOFD)";
+      fieldValue = `DOFD: ${it.dofd || "Omitted / Not reported"}${it.dateOpened ? `; Date Opened: ${it.dateOpened}` : ""}${it.dla ? `; DLA: ${it.dla}` : ""}`;
+      defaultRequest = `Verify and accurately report the original DOFD for ${acctRef} on ${bLabel} without re-aging under 15 U.S.C. §1681c(c) and §1681s-2(a)(5), or delete the tradeline if the lawful DOFD cannot be verified.`;
     } else if (templateCode === "MASTER_P07" || templateCode === "MASTER_P08") {
-      const fields = [
+      scope = "ALL";
+      fieldLabel =
+        templateCode === "MASTER_P07"
+          ? "Charge-Off Status, Balance & Delinquency Dates"
+          : "Collection Account Attribution, Balance & Dates";
+      fieldValue = [
         `Status: "${it.statusText || it.category}"`,
         `Balance: ${it.balance || "not listed"}`,
         it.dateOpened ? `Date Opened: ${it.dateOpened}` : null,
-        it.dofd ? `DOFD: ${it.dofd}` : null,
+        it.dofd ? `DOFD: ${it.dofd}` : delinquent ? "DOFD: Not reported" : null,
         it.dla ? `DLA: ${it.dla}` : null,
-        it.lastPaymentDate ? `Last Payment: ${it.lastPaymentDate}` : null,
       ]
         .filter(Boolean)
         .join(" | ");
-      reportedLines.push(`- ${acctRef} on ${bLabel}: ${fields}.`);
-
-      const diffs = findCrossBureauContradictions(it, allClientItems, "ALL");
-      const specifics: string[] = [];
-      if (customReason) specifics.push(customReason);
-      if (diffs.length > 0) specifics.push(...diffs);
-      // ONLY mention missing DOFD if the account is actually delinquent (charge-off/collection/repossession)
-      if (!it.dofd && isDelinquentCategory(it.category, it.statusText)) {
-        specifics.push(
-          `${bLabel} omits a verified Date of First Delinquency (DOFD) required to validate the permissible reporting period under 15 U.S.C. §1681c(c).`
-        );
-      }
-      if (specifics.length === 0) {
-        specifics.push(
-          `The ${templateCode === "MASTER_P07" ? "charge-off" : "collection"} fields reported by ${bLabel} (${fields}) are incomplete or inconsistent with verifiable account records.`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Reinvestigate each itemized field (${fields}) with the furnisher under 15 U.S.C. §1681i; correct any inaccurate field with documented verification or delete the tradeline in full under 15 U.S.C. §1681i(a)(5)(A).`
-      );
+      defaultRequest = `Reinvestigate each itemized field (${fieldValue}) for ${acctRef} with the furnisher under 15 U.S.C. §1681i; correct any inaccurate field with verifiable documentation or delete the tradeline in full under 15 U.S.C. §1681i(a)(5)(A).`;
     } else {
-      const fields = [
-        it.statusText ? `Status: "${it.statusText}"` : null,
-        it.balance ? `Balance: ${it.balance}` : null,
-        it.dateOpened ? `Opened: ${it.dateOpened}` : null,
-        it.dofd ? `DOFD: ${it.dofd}` : null,
-        it.dla ? `DLA: ${it.dla}` : null,
-      ]
-        .filter(Boolean)
-        .join(" | ");
-      reportedLines.push(`- ${acctRef} on ${bLabel}: ${fields || "As reported on consumer file"}.`);
-      const diffs = findCrossBureauContradictions(it, allClientItems, "ALL");
-      const specifics = [...(customReason ? [customReason] : []), ...diffs];
-      if (specifics.length === 0) {
-        specifics.push(
-          `The reported entry for ${acctRef} on ${bLabel} (${fields || "listed tradeline"}) is inaccurate, incomplete, or cannot be verified against original records.`
-        );
-      }
-      reasonLines.push(`- ${acctRef}: ${specifics.join(" ")}`);
-      correctLines.push(
-        customInstr
-          ? `- ${acctRef}: ${customInstr}`
-          : `- ${acctRef}: Conduct a reasonable reinvestigation under 15 U.S.C. §1681i and correct or delete any field on ${bLabel} that cannot be verified as accurate and complete.`
+      scope = "ALL";
+      fieldLabel = "Disputed Account Information";
+      fieldValue =
+        [
+          it.statusText ? `Status: "${it.statusText}"` : null,
+          it.balance ? `Balance: ${it.balance}` : null,
+          it.dateOpened ? `Date Opened: ${it.dateOpened}` : null,
+          it.dla ? `DLA: ${it.dla}` : null,
+          it.dofd ? `DOFD: ${it.dofd}` : null,
+        ]
+          .filter(Boolean)
+          .join(" | ") || "As reported on consumer file";
+      defaultRequest = `Conduct a reasonable reinvestigation of ${acctRef} on ${bLabel} under 15 U.S.C. §1681i and correct or delete any field that cannot be verified as accurate and complete.`;
+    }
+
+    const diffs = findCrossBureauContradictions(it, allClientItems, scope);
+    const comparisonParts: string[] = [];
+    if (customReason) comparisonParts.push(customReason);
+    if (diffs.length > 0) comparisonParts.push(...diffs);
+    if (!it.dofd && delinquent && (templateCode === "MASTER_P06" || templateCode === "MASTER_P07" || templateCode === "MASTER_P08")) {
+      comparisonParts.push(
+        `${bLabel} omits a verified Date of First Delinquency (DOFD) required to validate the statutory reporting period.`
       );
     }
+    const comparisonText =
+      comparisonParts.length > 0
+        ? comparisonParts.join(" ")
+        : `The reported ${fieldLabel.toLowerCase()} on ${bLabel} does not align with verified account records and requires furnisher-level verification.`;
+
+    const legalBasis = buildLegalBasis(templateCode, delinquent);
+    const specificRequest = customInstr || defaultRequest;
+
+    reportedLines.push(`- ${acctRef} (${bLabel} Report): ${fieldLabel} — ${fieldValue}.`);
+    correctLines.push(`- ${acctRef}: ${specificRequest}`);
+
+    // Exact 6-stage structured block:
+    // Reporte -> Identificación del campo -> Comparación -> Verificación documental -> Fundamento legal -> Solicitud específica
+    structuredDisputeBlocks.push(
+      [
+        `ACCOUNT: ${acctRef}`,
+        `1. Report Source: ${bLabel} Consumer Credit File (${todayStr}).`,
+        `2. Disputed Field Identified: ${fieldLabel} — ${fieldValue}.`,
+        `3. Comparison / Factual Discrepancy: ${comparisonText}`,
+        `4. Documentary Verification: Consumer credit report excerpts and identity/address documentation enclosed (${docSummary}).`,
+        `5. Legal Basis: ${legalBasis}`,
+        `6. Specific Request: ${specificRequest}`,
+      ].join("\n")
+    );
   }
 
-  const evidenceList = buildEvidenceList(docs);
   const reportedBlock = reportedLines.join("\n");
-  const reasonBlock = reasonLines.join("\n");
+  const reasonBlock = structuredDisputeBlocks.join("\n\n");
   const correctBlock = correctLines.join("\n");
 
   return {
@@ -433,7 +418,8 @@ export function buildPrecisionLetterFields(opts: {
     EVIDENCE_LIST: evidenceList,
     PREVIOUS_DISPUTE_DATE: previousDisputeDate || "Prior dispute on file",
     PREVIOUS_RESPONSE_DATE: "Per prior bureau notice",
-    PREVIOUS_RESULT: "Verified without addressing the specific factual discrepancies itemized below",
+    PREVIOUS_RESULT:
+      "Verified without addressing the specific factual discrepancies itemized below",
     NEW_EVIDENCE: evidenceList,
     REQUESTED_CORRECTION: correctBlock,
     REASON: reasonBlock,
