@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentAuth, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasPermission } from "@/lib/permissions";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -8,6 +10,9 @@ export async function PATCH(
 ) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!hasPermission(auth.employee, "employees")) {
+    return NextResponse.json({ error: "Sin permiso para administrar empleados" }, { status: 403 });
+  }
   const { id } = await context.params;
   const body = await req.json().catch(() => ({}));
 
@@ -15,6 +20,12 @@ export async function PATCH(
   if (body.name !== undefined) data.name = String(body.name).trim();
   if (body.role !== undefined) data.role = String(body.role).toUpperCase();
   if (body.status !== undefined) data.status = String(body.status).toUpperCase();
+  if (body.permissionsJson !== undefined) {
+    data.permissionsJson =
+      typeof body.permissionsJson === "string"
+        ? body.permissionsJson
+        : JSON.stringify(body.permissionsJson || {});
+  }
   if (body.commissionType !== undefined)
     data.commissionType = String(body.commissionType).toUpperCase();
   if (body.commissionValue !== undefined)
@@ -32,9 +43,19 @@ export async function PATCH(
       email: true,
       role: true,
       status: true,
+      permissionsJson: true,
       commissionType: true,
       commissionValue: true,
     },
+  });
+
+  await logAudit({
+    actorId: auth.employee.id,
+    actorName: auth.employee.name,
+    action: "EMPLOYEE_UPDATED",
+    entityType: "Employee",
+    entityId: id,
+    summary: `Empleado actualizado: ${employee.name} (${employee.role}, ${employee.status})`,
   });
 
   return NextResponse.json({ employee });

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth, encryptText, decryptText } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
+import { hasPermission, maskSsnForRole } from "@/lib/permissions";
+import { logAudit, ensureTask } from "@/lib/audit";
 
 export async function GET(
   _req: Request,
@@ -10,6 +12,9 @@ export async function GET(
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   const { id } = await context.params;
+
+  const canSensitive = hasPermission(auth.employee, "sensitive_docs");
+  const canDisputes = hasPermission(auth.employee, "disputes");
 
   const client = await prisma.client.findUnique({
     where: { id },
@@ -20,6 +25,18 @@ export async function GET(
       reports: { orderBy: { createdAt: "desc" } },
       items: { orderBy: { createdAt: "asc" } },
       letters: { orderBy: { createdAt: "desc" } },
+      responses: {
+        orderBy: { receivedAt: "desc" },
+        include: { letter: { select: { id: true, title: true, bureau: true, round: true } } },
+      },
+      tasks: {
+        orderBy: { dueDate: "asc" },
+        include: { assignee: { select: { id: true, name: true } } },
+      },
+      auditLogs: {
+        orderBy: { createdAt: "desc" },
+        take: 40,
+      },
       sales: {
         orderBy: { saleDate: "desc" },
         include: { installments: { orderBy: { dueDate: "asc" } } },
@@ -34,9 +51,13 @@ export async function GET(
   return NextResponse.json({
     client: {
       ...client,
-      monitoringPassword: client.monitoringPassEnc
-        ? decryptText(client.monitoringPassEnc)
-        : "",
+      ssnLast4: maskSsnForRole(client.ssnLast4, auth.employee),
+      documents: canSensitive ? client.documents : [],
+      items: canDisputes ? client.items : [],
+      monitoringPassword:
+        canSensitive && client.monitoringPassEnc
+          ? decryptText(client.monitoringPassEnc)
+          : "",
       monitoringPassEnc: undefined,
     },
   });
@@ -54,7 +75,16 @@ export async function PATCH(
   if (body.action === "MARK_RECEIVED") {
     const updated = await prisma.client.update({
       where: { id },
-      data: { isNewClient: false, receivedAt: new Date() },
+      data: { isNewClient: false, receivedAt: new Date(), onboardingStatus: "ONBOARDED" },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: id,
+      action: "CLIENT_RECEIVED",
+      entityType: "Client",
+      entityId: id,
+      summary: `Incorporación completada para ${updated.fullName}`,
     });
     return NextResponse.json({ client: updated });
   }
@@ -63,6 +93,15 @@ export async function PATCH(
     const updated = await prisma.client.update({
       where: { id },
       data: { status: "CANCELLED", cancelledAt: new Date() },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: id,
+      action: "CLIENT_CANCELLED",
+      entityType: "Client",
+      entityId: id,
+      summary: `Cliente cancelado: ${updated.fullName}`,
     });
     return NextResponse.json({ client: updated });
   }
@@ -82,6 +121,24 @@ export async function PATCH(
         nextRoundDueAt: nextDue,
         currentRound: existing.currentRound + 1,
       },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: id,
+      action: "ROUND_FINISHED",
+      entityType: "Client",
+      entityId: id,
+      summary: `Ronda ${existing.currentRound} finalizada; seguimiento operativo a 30 días`,
+    });
+    await ensureTask({
+      dedupeKey: `next-round:${id}:r${existing.currentRound + 1}`,
+      clientId: id,
+      assigneeId: existing.assignedToId || auth.employee.id,
+      type: "NEXT_ROUND",
+      title: `Iniciar Ronda ${existing.currentRound + 1} — ${existing.fullName}`,
+      description: "Recordatorio operativo a 30 días para revisar respuestas y preparar siguiente ronda.",
+      dueDate: nextDue,
     });
     return NextResponse.json({ client: updated });
   }
@@ -115,6 +172,8 @@ export async function PATCH(
     "monitoringEmail",
     "notes",
     "status",
+    "onboardingStatus",
+    "source",
   ];
   for (const f of textFields) {
     if (body[f] !== undefined) data[f] = String(body[f]).trim() || null;

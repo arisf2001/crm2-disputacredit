@@ -24,6 +24,11 @@ import {
   formatShortDate,
 } from "@/lib/format";
 import { DocumentViewerModal, type ViewerItem } from "./DocumentViewerModal";
+import {
+  ClientResponsesAndAudit,
+  type BureauResponseItem,
+  type AuditLogItem,
+} from "./ClientResponsesAndAudit";
 
 interface ClientDoc {
   id: string;
@@ -74,9 +79,12 @@ interface LetterRow {
   pdfPath: string | null;
   pageCount: number;
   includesDocs: boolean;
+  groupingMode?: string;
+  approvalStatus?: string;
   mailStatus: string;
   trackingNumber: string | null;
   mailCost: number | null;
+  deliveredAt?: string | null;
 }
 
 interface ClientFull {
@@ -94,6 +102,7 @@ interface ClientFull {
   startDate: string;
   currentRound: number;
   status: string;
+  onboardingStatus?: string;
   cancellationDeadline: string | null;
   cancelledAt: string | null;
   monitoringPlatform: string;
@@ -105,6 +114,8 @@ interface ClientFull {
   reports: ReportRow[];
   items: NegativeItemRow[];
   letters: LetterRow[];
+  responses?: BureauResponseItem[];
+  auditLogs?: AuditLogItem[];
 }
 
 const DOC_SLOTS = [
@@ -149,6 +160,7 @@ export function ClientDetailView({
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [generating, setGenerating] = useState(false);
+  const [groupingMode, setGroupingMode] = useState("AUTO");
   const [mailingId, setMailingId] = useState<string | null>(null);
   const [mailingRound, setMailingRound] = useState(false);
   const [finishingRound, setFinishingRound] = useState(false);
@@ -278,11 +290,11 @@ export function ClientDetailView({
       const res = await fetch("/api/letters/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId }),
+        body: JSON.stringify({ clientId, groupingMode }),
       });
       const data = await res.json();
       if (res.ok) {
-        onToast(`${data.count} cartas PDF generadas con documentos adjuntos`);
+        onToast(`${data.count} cartas PDF generadas en borrador (requieren aprobación antes de enviar)`);
         await loadClient();
       } else {
         onToast(data.error || "Error generando cartas");
@@ -292,7 +304,44 @@ export function ClientDetailView({
     }
   }
 
+  async function approveLetter(letterId: string, action: "APPROVE" | "REJECT" | "MARK_DELIVERED") {
+    const res = await fetch(`/api/letters/${letterId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      onToast(
+        action === "APPROVE"
+          ? "Carta aprobada para envío"
+          : action === "REJECT"
+            ? "Carta rechazada"
+            : "Entrega confirmada"
+      );
+      await loadClient();
+    } else {
+      onToast(data.error || "No se pudo actualizar la carta");
+    }
+  }
+
+  async function approveAllLetters() {
+    const res = await fetch(`/api/letters/ALL_CLIENT_${clientId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "APPROVE_ALL_CLIENT" }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      onToast("Todas las cartas en borrador fueron aprobadas");
+      await loadClient();
+    } else {
+      onToast(data.error || "Sin permiso para aprobar");
+    }
+  }
+
   async function mailSingleLetter(letterId: string) {
+    if (!confirm("¿Confirmas el envío postal real de esta carta aprobada vía LetterStream?")) return;
     setMailingId(letterId);
     try {
       const res = await fetch(`/api/letters/${letterId}`, { method: "POST" });
@@ -309,6 +358,7 @@ export function ClientDetailView({
   }
 
   async function mailEntireRound() {
+    if (!confirm("¿Confirmas el envío postal real de todas las cartas APROBADAS de esta ronda?")) return;
     setMailingRound(true);
     try {
       const res = await fetch("/api/letters/mail-round", {
@@ -1040,6 +1090,16 @@ export function ClientDetailView({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {client.letters.some((l) => l.approvalStatus !== "APPROVED") && (
+                <button
+                  type="button"
+                  onClick={approveAllLetters}
+                  className="crm-btn-primary text-xs"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Aprobar todas las cartas
+                </button>
+              )}
               <button
                 type="button"
                 disabled={mailingRound}
@@ -1108,15 +1168,50 @@ export function ClientDetailView({
                     <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
                       {letter.title}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {letter.mailStatus === "SENT"
-                        ? `Enviada · Tracking: ${letter.trackingNumber || "OK"}`
-                        : "Correo físico: Sin enviar por correo"}
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          letter.approvalStatus === "APPROVED"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : letter.approvalStatus === "REJECTED"
+                              ? "bg-red-50 text-red-700"
+                              : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        {letter.approvalStatus === "APPROVED"
+                          ? "Aprobada"
+                          : letter.approvalStatus === "REJECTED"
+                            ? "Rechazada"
+                            : "Pendiente aprobación"}
+                      </span>
+                      <span>
+                        {letter.mailStatus === "SENT"
+                          ? `Enviada · Tracking: ${letter.trackingNumber || "OK"}${letter.deliveredAt ? " · Entregada" : ""}`
+                          : "Correo físico: Sin enviar por correo"}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {letter.approvalStatus !== "APPROVED" && (
+                    <button
+                      type="button"
+                      onClick={() => approveLetter(letter.id, "APPROVE")}
+                      className="crm-btn-secondary text-xs border-emerald-300 text-emerald-700"
+                    >
+                      Aprobar
+                    </button>
+                  )}
+                  {letter.mailStatus === "SENT" && !letter.deliveredAt && (
+                    <button
+                      type="button"
+                      onClick={() => approveLetter(letter.id, "MARK_DELIVERED")}
+                      className="crm-btn-secondary text-xs"
+                    >
+                      Marcar entregada
+                    </button>
+                  )}
                   {letter.pdfPath && (
                     <button
                       type="button"
@@ -1176,6 +1271,31 @@ export function ClientDetailView({
         </div>
       )}
 
+      {/* Bureau Responses + Audit Log (Áreas D & Seguridad) */}
+      <ClientResponsesAndAudit
+        clientId={client.id}
+        currentRound={client.currentRound}
+        letters={client.letters.map((l) => ({ id: l.id, title: l.title, round: l.round }))}
+        responses={client.responses || []}
+        auditLogs={client.auditLogs || []}
+        onRefresh={loadClient}
+        onPreview={(url, fileName, mimeType) =>
+          setViewer({
+            items: [
+              {
+                id: fileName,
+                label: fileName,
+                fileName,
+                filePath: url.replace(/^\/api\/files\//, ""),
+                mimeType,
+              },
+            ],
+            idx: 0,
+          })
+        }
+        onToast={onToast}
+      />
+
       {/* Dark Navy Sticky Footer Bar (matches Vaelloo frame_015 & frame_016) */}
       {disputableItems.length > 0 && (
         <div className="fixed bottom-4 left-4 right-4 md:left-[164px] z-30">
@@ -1184,8 +1304,20 @@ export function ClientDetailView({
               <div className="text-sm font-bold">
                 {selectedItems.length} de {disputableItems.length} partidas disputables seleccionadas
               </div>
-              <div className="text-xs text-slate-300">
-                {estimatedPdfs} PDFs · PPL agrupa todas las cuentas de cada acreedor en una sola carta
+              <div className="text-xs text-slate-300 flex flex-wrap items-center gap-2 mt-0.5">
+                <span>{estimatedPdfs} PDFs estimados</span>
+                <select
+                  value={groupingMode}
+                  onChange={(e) => setGroupingMode(e.target.value)}
+                  className="bg-slate-800 text-white border border-slate-600 rounded-lg px-2 py-0.5 text-xs"
+                >
+                  <option value="AUTO">Agrupar: Automático (buró + acreedor)</option>
+                  <option value="BY_BUREAU">Por buró</option>
+                  <option value="BY_CREDITOR">Por acreedor</option>
+                  <option value="BY_ACCOUNT">Por cuenta individual</option>
+                  <option value="BY_TYPE">Por tipo de disputa</option>
+                  <option value="BY_ROUND">Por ronda</option>
+                </select>
               </div>
             </div>
             <button

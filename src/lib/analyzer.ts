@@ -19,6 +19,10 @@ export interface ExtractedNegativeItem {
   statusText?: string;
   balance?: string;
   dateOpened?: string;
+  dofd?: string;
+  dla?: string;
+  lastPaymentDate?: string;
+  complianceNotes?: string;
   isDisputable: boolean;
   nonDisputableReason?: string;
   templateType: string;
@@ -27,12 +31,14 @@ export interface ExtractedNegativeItem {
 }
 
 export interface ReportAnalysisResult {
+  engineMode: "DETERMINISTIC" | "DETERMINISTIC+AI_SUPERVISION";
   scores: {
     equifax?: number | null;
     experian?: number | null;
     transunion?: number | null;
   };
   openAccountCreditors: string[];
+  inconsistencies: string[];
   items: ExtractedNegativeItem[];
   totalDetected: number;
   disputableCount: number;
@@ -119,6 +125,59 @@ function normalizeCreditor(name: string): string {
   return name.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
+function buildComplianceNote(item: {
+  category: string;
+  dofd?: string;
+  dla?: string;
+  lastPaymentDate?: string;
+  balance?: string;
+}): string {
+  const parts: string[] = [];
+  if (item.category === "HARD_INQUIRY") {
+    parts.push("Marco legal: FCRA § 604 (15 U.S.C. § 1681b, propósito permisible).");
+  } else {
+    parts.push("Marco legal: FCRA § 611 (reinvestigación) y § 623 (deber de exactitud del informante).");
+  }
+  if (!item.dofd && (item.category === "COLLECTION" || item.category === "CHARGE_OFF")) {
+    parts.push("Nota técnica de formato Metro 2 (estándar de industria, no ley federal): DOFD ausente en texto extraído; verificar en reporte original.");
+  }
+  if (!item.dla && !item.lastPaymentDate && item.category !== "HARD_INQUIRY") {
+    parts.push("Fuente documental: reporte importado (certeza media; validar DLA/último pago antes de aprobar).");
+  } else {
+    parts.push("Fuente documental: reporte importado (certeza alta).");
+  }
+  return parts.join(" ");
+}
+
+function detectCrossBureauInconsistencies(items: ExtractedNegativeItem[]): string[] {
+  const byCreditor = new Map<string, ExtractedNegativeItem[]>();
+  for (const it of items) {
+    if (it.category === "HARD_INQUIRY") continue;
+    const key = normalizeCreditor(it.creditorName);
+    if (key.length < 3) continue;
+    const arr = byCreditor.get(key) || [];
+    arr.push(it);
+    byCreditor.set(key, arr);
+  }
+  const notes: string[] = [];
+  for (const [, arr] of byCreditor.entries()) {
+    if (arr.length < 2) continue;
+    const balances = new Set(arr.map((a) => a.balance).filter(Boolean));
+    if (balances.size > 1) {
+      notes.push(
+        `Diferencia de balance entre burós en ${arr[0].creditorName}: ${Array.from(balances).join(" vs ")}`
+      );
+    }
+    const dofds = new Set(arr.map((a) => a.dofd).filter(Boolean));
+    if (dofds.size > 1) {
+      notes.push(
+        `Diferencia de DOFD entre burós en ${arr[0].creditorName}: ${Array.from(dofds).join(" vs ")}`
+      );
+    }
+  }
+  return notes;
+}
+
 function deterministicFallbackParse(
   rawText: string,
   round: number
@@ -139,58 +198,76 @@ function deterministicFallbackParse(
     .filter((l) => l.length > 3);
 
   const seen = new Set<string>();
-  for (let i = 0; i < lines.length && items.length < 40; i++) {
+  for (let i = 0; i < lines.length && items.length < 50; i++) {
     const line = lines[i];
     const window = lines.slice(i, i + 6).join(" ");
     let category: ExtractedNegativeItem["category"] | null = null;
     if (/collection|cobranza/i.test(window)) category = "COLLECTION";
     else if (/charge[\s-]?off/i.test(window)) category = "CHARGE_OFF";
     else if (/bankruptcy|bancarrota/i.test(window)) category = "BANKRUPTCY";
+    else if (/repossession/i.test(window)) category = "CLOSED_ACCOUNT";
     else if (/late\s*payment|30\s*days?\s*late|60\s*days?\s*late|90\s*days?\s*late/i.test(window))
       category = "LATE_PAYMENT";
     else if (/hard\s*inquir|inquiry/i.test(window)) category = "HARD_INQUIRY";
 
     if (!category) continue;
-    const bureau: "EQUIFAX" | "EXPERIAN" | "TRANSUNION" = /experian/i.test(window)
-      ? "EXPERIAN"
-      : /transunion/i.test(window)
-        ? "TRANSUNION"
-        : "EQUIFAX";
+    const bureausFound: Array<"EQUIFAX" | "EXPERIAN" | "TRANSUNION"> = [];
+    if (/equifax/i.test(window)) bureausFound.push("EQUIFAX");
+    if (/experian/i.test(window)) bureausFound.push("EXPERIAN");
+    if (/transunion/i.test(window)) bureausFound.push("TRANSUNION");
+    if (bureausFound.length === 0) bureausFound.push("EQUIFAX");
+
     const creditor = line.replace(/[^A-Za-z0-9\s/&.-]/g, "").trim().slice(0, 50);
     if (creditor.length < 3) continue;
-    const key = `${bureau}:${creditor}:${category}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
 
     const acctM = window.match(/(?:acct|account|#)\s*[:#]?\s*([A-Z0-9*X-]{4,20})/i);
     const balM = window.match(/\$[\d,]+(?:\.\d{2})?/);
+    const openedM = window.match(/(?:date\s*opened|opened)\s*[:#]?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+    const dofdM = window.match(/(?:dofd|first\s*delinquency)\s*[:#]?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+    const dlaM = window.match(/(?:dla|last\s*activity)\s*[:#]?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+    const lpM = window.match(/(?:last\s*payment)\s*[:#]?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i);
     const ri = defaultReasonAndInstruction(category, round);
-    items.push({
-      bureau,
-      creditorName: creditor.toUpperCase(),
-      accountNumber: acctM?.[1],
-      category,
-      accountType: category.replace(/_/g, " "),
-      statusText: category.replace(/_/g, " "),
-      balance: balM?.[0],
-      isDisputable: true,
-      templateType: pickDefaultTemplate(category, round),
-      reason: ri.reason,
-      instruction: ri.instruction,
-    });
+
+    for (const bureau of bureausFound) {
+      const key = `${bureau}:${creditor}:${category}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const entry: ExtractedNegativeItem = {
+        bureau,
+        creditorName: creditor.toUpperCase(),
+        accountNumber: acctM?.[1],
+        category,
+        accountType: category.replace(/_/g, " "),
+        statusText: category.replace(/_/g, " "),
+        balance: balM?.[0],
+        dateOpened: openedM?.[1],
+        dofd: dofdM?.[1],
+        dla: dlaM?.[1],
+        lastPaymentDate: lpM?.[1],
+        isDisputable: true,
+        templateType: pickDefaultTemplate(category, round),
+        reason: ri.reason,
+        instruction: ri.instruction,
+      };
+      entry.complianceNotes = buildComplianceNote(entry);
+      items.push(entry);
+    }
   }
 
+  const inconsistencies = detectCrossBureauInconsistencies(items);
   return {
+    engineMode: "DETERMINISTIC",
     scores,
     openAccountCreditors: [],
+    inconsistencies,
     items,
     totalDetected: items.length,
     disputableCount: items.filter((i) => i.isDisputable).length,
     excludedCount: items.filter((i) => !i.isDisputable).length,
     summaryNote:
       items.length > 0
-        ? `${items.length} partida(s) detectada(s) por lectura local.`
-        : "No se detectaron partidas negativas automáticamente; configure la clave de OpenAI en Conexión para análisis completo con IA.",
+        ? `${items.length} partida(s) detectada(s) por motor determinístico.${inconsistencies.length ? ` ${inconsistencies.length} inconsistencia(s) entre burós.` : ""}`
+        : "No se detectaron partidas negativas con el motor determinístico; puedes activar supervisión IA opcional o revisar el PDF original.",
   };
 }
 
@@ -200,12 +277,15 @@ export async function analyzeCreditReportWithAI(opts: {
   round: number;
   openaiApiKey?: string | null;
   openaiModel?: string | null;
+  useAI?: boolean;
 }): Promise<ReportAnalysisResult> {
   const rawText = await extractReportText(opts.relPath, opts.mimeType);
   if (!rawText || rawText.trim().length < 40) {
     return {
+      engineMode: "DETERMINISTIC",
       scores: {},
       openAccountCreditors: [],
+      inconsistencies: [],
       items: [],
       totalDetected: 0,
       disputableCount: 0,
@@ -215,11 +295,13 @@ export async function analyzeCreditReportWithAI(opts: {
     };
   }
 
+  const detResult = deterministicFallbackParse(rawText, opts.round);
   const apiKey = opts.openaiApiKey || process.env.OPENAI_API_KEY;
   const model = opts.openaiModel || "gpt-4o-mini";
 
-  if (!apiKey) {
-    return deterministicFallbackParse(rawText, opts.round);
+  // Principio fundamental: motor determinístico siempre primero; IA es supervisión opcional
+  if (opts.useAI === false || !apiKey) {
+    return detResult;
   }
 
   // Redact full 9-digit SSNs before sending to OpenAI
@@ -244,15 +326,18 @@ Return valid JSON matching this schema:
       "statusText": string,
       "balance": string | null,
       "dateOpened": string | null,
+      "dofd": string | null,
+      "dla": string | null,
+      "lastPaymentDate": string | null,
       "isLinkedToOpenAccount": boolean // true ONLY for HARD_INQUIRY if the consumer has an OPEN account with that same creditor
     }
   ]
 }
 Rules:
 1. Create ONE entry per bureau where each negative item appears (so if a collection appears on EQ, EX, and TU, emit 3 items with bureau EQUIFAX, EXPERIAN, TRANSUNION).
-2. Include Hard Inquiries, Late Payments, Collections, Charge-Offs, Bankruptcies/Public Records, and Closed Derogatory Accounts.
+2. Include Hard Inquiries, Late Payments, Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts.
 3. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account (so we mark it "No disputable" and do not risk closing the client's open card).
-4. Never fabricate items.`;
+4. Never fabricate items or legal facts. Never refer to Metro 2 as a federal law.`;
 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -301,6 +386,9 @@ Rules:
       statusText?: string;
       balance?: string | null;
       dateOpened?: string | null;
+      dofd?: string | null;
+      dla?: string | null;
+      lastPaymentDate?: string | null;
       isLinkedToOpenAccount?: boolean;
     }>;
   };
@@ -341,7 +429,7 @@ Rules:
           )));
 
     const ri = defaultReasonAndInstruction(category, opts.round);
-    items.push({
+    const entry: ExtractedNegativeItem = {
       bureau: bureau as ExtractedNegativeItem["bureau"],
       creditorName,
       creditorAddress: raw.creditorAddress || undefined,
@@ -351,26 +439,35 @@ Rules:
       statusText: raw.statusText || undefined,
       balance: raw.balance || undefined,
       dateOpened: raw.dateOpened || undefined,
+      dofd: raw.dofd || undefined,
+      dla: raw.dla || undefined,
+      lastPaymentDate: raw.lastPaymentDate || undefined,
       isDisputable: !linkedOpen,
       nonDisputableReason: linkedOpen
-        ? "Indagación vinculada a cuenta abierta (excluida automáticamente para proteger la tarjeta)"
+        ? "Indagación vinculada a cuenta abierta (excluida automáticamente; auditable por separado)"
         : undefined,
       templateType: pickDefaultTemplate(category, opts.round),
       reason: ri.reason,
       instruction: ri.instruction,
-    });
+    };
+    entry.complianceNotes = buildComplianceNote(entry);
+    items.push(entry);
   }
 
-  const disputableCount = items.filter((i) => i.isDisputable).length;
-  const excludedCount = items.length - disputableCount;
+  const finalItems = items.length > 0 ? items : detResult.items;
+  const inconsistencies = detectCrossBureauInconsistencies(finalItems);
+  const disputableCount = finalItems.filter((i) => i.isDisputable).length;
+  const excludedCount = finalItems.length - disputableCount;
 
   return {
-    scores: parsed.scores || {},
+    engineMode: "DETERMINISTIC+AI_SUPERVISION",
+    scores: parsed.scores || detResult.scores || {},
     openAccountCreditors: parsed.openAccountCreditors || [],
-    items,
-    totalDetected: items.length,
+    inconsistencies,
+    items: finalItems,
+    totalDetected: finalItems.length,
     disputableCount,
     excludedCount,
-    summaryNote: `${items.length} partida(s) negativa(s) extraída(s) de los tres burós; ${disputableCount} disputable(s) y ${excludedCount} excluida(s) automáticamente.`,
+    summaryNote: `${finalItems.length} partida(s) detectada(s) (motor determinístico + supervisión IA); ${disputableCount} disputable(s), ${excludedCount} excluida(s) automáticamente${inconsistencies.length ? `, ${inconsistencies.length} inconsistencia(s) entre burós.` : "."}`,
   };
 }

@@ -59,14 +59,28 @@ interface MeData {
 
 interface DashboardStats {
   clientsCount: number;
+  activeClientsCount?: number;
+  newClientsThisMonth?: number;
   employeesCount: number;
   prospectsCount: number;
+  inRoundCount?: number;
+  pendingApprovalLetters?: number;
+  sentLettersCount?: number;
+  responsesCount?: number;
+  upcomingFollowupsCount?: number;
+  overdueTasksCount?: number;
+  salesThisMonth?: number;
+  pendingReceivables?: number;
+  commissionsGenerated?: number;
   casesThisMonth: number;
   savedHours: number;
   savedRemMin: number;
   prospectAnalysisThisMonth: number;
   monthLabel: string;
   monthlyChart: Array<{ key: string; label: string; count: number }>;
+  monthlySalesChart?: Array<{ key: string; label: string; amount: number }>;
+  clientsByEmployee?: Array<{ name: string; count: number }>;
+  lettersByMonth?: Array<{ key: string; label: string; count: number }>;
 }
 
 interface ClientListItem {
@@ -418,6 +432,30 @@ export function CrmShell({ initialMe }: { initialMe: MeData }) {
                   {dash?.monthLabel || "Este mes"} · {dash?.casesThisMonth ?? 0} casos · vs. 1 h por caso
                 </div>
               </div>
+            </div>
+
+            {/* Extended Operational KPIs (Área A1 - Real Data) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              {[
+                { label: "Activos", val: dash?.activeClientsCount ?? 0, onClick: () => setTab("clientes") },
+                { label: "Nuevos mes", val: dash?.newClientsThisMonth ?? 0, onClick: () => setTab("nuevos") },
+                { label: "En ronda", val: dash?.inRoundCount ?? 0, onClick: () => setTab("clientes") },
+                { label: "Por aprobar", val: dash?.pendingApprovalLetters ?? 0, onClick: () => setTab("clientes") },
+                { label: "Cartas enviadas", val: dash?.sentLettersCount ?? 0, onClick: () => setTab("clientes") },
+                { label: "Respuestas", val: dash?.responsesCount ?? 0, onClick: () => setTab("clientes") },
+                { label: "Tareas vencidas", val: dash?.overdueTasksCount ?? 0, onClick: () => setTab("notificaciones") },
+                { label: "Ventas mes", val: `$${Math.round(dash?.salesThisMonth ?? 0)}`, onClick: () => setTab("ventas") },
+              ].map((kpi) => (
+                <button
+                  key={kpi.label}
+                  type="button"
+                  onClick={kpi.onClick}
+                  className="crm-card p-3 text-left hover:border-[#2563EB]/40 transition"
+                >
+                  <div className="text-lg font-bold text-slate-900 dark:text-white">{kpi.val}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 truncate">{kpi.label}</div>
+                </button>
+              ))}
             </div>
 
             {/* PRE-VENTA Card */}

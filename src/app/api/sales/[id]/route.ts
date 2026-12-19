@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 
 export async function PATCH(
   req: Request,
@@ -43,6 +44,37 @@ export async function PATCH(
     const updated = await prisma.sale.update({
       where: { id },
       data: { paidAmount: newPaid, status: newStatus },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: sale.clientId,
+      action: "PAYMENT_RECORDED",
+      entityType: "Sale",
+      entityId: id,
+      summary: `Pago registrado de $${amount.toFixed(2)}`,
+    });
+    return NextResponse.json({ sale: updated });
+  }
+
+  if (body.action === "SETTLE_COMMISSION") {
+    const newStatus = body.commissionStatus === "PENDING" ? "PENDING" : "PAID";
+    const updated = await prisma.sale.update({
+      where: { id },
+      data: {
+        commissionStatus: newStatus,
+        commissionPaidAt: newStatus === "PAID" ? new Date() : null,
+        commissionNotes: body.commissionNotes !== undefined ? String(body.commissionNotes) : sale.commissionNotes,
+      },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: sale.clientId,
+      action: "COMMISSION_UPDATED",
+      entityType: "Sale",
+      entityId: id,
+      summary: `Comisión marcada como ${newStatus}`,
     });
     return NextResponse.json({ sale: updated });
   }

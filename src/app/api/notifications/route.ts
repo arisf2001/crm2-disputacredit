@@ -9,16 +9,25 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get("q") || "").trim().toLowerCase();
 
-  const clients = await prisma.client.findMany({
-    where: {
-      nextRoundDueAt: { not: null },
-      status: { not: "CANCELLED" },
-    },
-    orderBy: { nextRoundDueAt: "asc" },
-    include: {
-      assignedTo: { select: { id: true, name: true } },
-    },
-  });
+  const [clients, events] = await Promise.all([
+    prisma.client.findMany({
+      where: {
+        nextRoundDueAt: { not: null },
+        status: { not: "CANCELLED" },
+      },
+      orderBy: { nextRoundDueAt: "asc" },
+      include: {
+        assignedTo: { select: { id: true, name: true } },
+      },
+    }),
+    prisma.notification.findMany({
+      where: {
+        OR: [{ recipientId: null }, { recipientId: auth.employee.id }],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    }),
+  ]);
 
   const now = Date.now();
   const ready: Array<{
@@ -65,5 +74,30 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ ready, upcoming });
+  const unreadCount = events.filter((e) => !e.readAt).length;
+  return NextResponse.json({ ready, upcoming, events, unreadCount });
+}
+
+export async function PATCH(req: Request) {
+  const auth = await getCurrentAuth();
+  if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+
+  const body = await req.json().catch(() => ({}));
+  if (body.markAllRead) {
+    await prisma.notification.updateMany({
+      where: {
+        readAt: null,
+        OR: [{ recipientId: null }, { recipientId: auth.employee.id }],
+      },
+      data: { readAt: new Date() },
+    });
+    return NextResponse.json({ ok: true });
+  }
+  if (body.id) {
+    await prisma.notification.update({
+      where: { id: String(body.id) },
+      data: { readAt: new Date() },
+    });
+  }
+  return NextResponse.json({ ok: true });
 }

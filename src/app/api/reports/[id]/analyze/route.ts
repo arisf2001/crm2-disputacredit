@@ -2,14 +2,19 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { analyzeCreditReportWithAI } from "@/lib/analyzer";
+import { decryptSecretField } from "@/lib/crypto-config";
+import { logAudit, createNotification } from "@/lib/audit";
 
 export async function POST(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   const { id } = await context.params;
+
+  const body = await req.json().catch(() => ({}));
+  const useAI = body.useAI !== false;
 
   const report = await prisma.creditReport.findUnique({
     where: { id },
@@ -24,7 +29,9 @@ export async function POST(
     data: {
       status: "ANALYZING",
       progress: 15,
-      progressMessage: "Analizando Experian, Equifax y TransUnion en paralelo...",
+      progressMessage: useAI
+        ? "Ejecutando motor determinístico + supervisión IA en los 3 burós..."
+        : "Ejecutando motor determinístico en los 3 burós...",
     },
   });
 
@@ -38,11 +45,11 @@ export async function POST(
       relPath: report.filePath,
       mimeType: report.mimeType,
       round,
-      openaiApiKey: config?.openaiApiKey,
+      openaiApiKey: decryptSecretField(config?.openaiApiKey),
       openaiModel: config?.openaiModel,
+      useAI,
     });
 
-    // Clear previous items for this report on re-analyze
     await prisma.negativeItem.deleteMany({ where: { reportId: id } });
 
     if (result.items.length > 0) {
@@ -59,9 +66,14 @@ export async function POST(
           statusText: item.statusText || null,
           balance: item.balance || null,
           dateOpened: item.dateOpened || null,
+          dofd: item.dofd || null,
+          dla: item.dla || null,
+          lastPaymentDate: item.lastPaymentDate || null,
+          complianceNotes: item.complianceNotes || null,
           isDisputable: item.isDisputable,
           nonDisputableReason: item.nonDisputableReason || null,
           selected: item.isDisputable,
+          approvalStatus: "PENDING",
           templateType: item.templateType,
           reason: item.reason,
           instruction: item.instruction,
@@ -77,7 +89,9 @@ export async function POST(
         progress: 100,
         progressMessage: result.summaryNote,
         summaryJson: JSON.stringify({
+          engineMode: result.engineMode,
           scores: result.scores,
+          inconsistencies: result.inconsistencies,
           totalDetected: result.totalDetected,
           disputableCount: result.disputableCount,
           excludedCount: result.excludedCount,
@@ -89,7 +103,24 @@ export async function POST(
     if (report.clientId) {
       await prisma.client.update({
         where: { id: report.clientId },
-        data: { status: "IN_ROUND" },
+        data: { status: "IN_ROUND", onboardingStatus: "ONBOARDED" },
+      });
+      await logAudit({
+        actorId: auth.employee.id,
+        actorName: auth.employee.name,
+        clientId: report.clientId,
+        action: "AUDIT_COMPLETED",
+        entityType: "CreditReport",
+        entityId: id,
+        summary: `Auditoría (${result.engineMode}) terminada: ${result.totalDetected} partidas (${result.disputableCount} disputables)`,
+      });
+      await createNotification({
+        recipientId: report.client?.assignedToId,
+        eventType: "AUDIT_COMPLETED",
+        title: `Auditoría terminada: ${report.client?.fullName || "Cliente"}`,
+        body: result.summaryNote,
+        entityType: "CreditReport",
+        entityId: id,
       });
     }
     if (report.prospectId) {

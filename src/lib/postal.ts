@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { readStoredFile } from "./storage";
+import { decryptSecretField } from "./crypto-config";
 
 export interface PostalSendResult {
   ok: boolean;
@@ -39,7 +40,7 @@ export async function sendLetterViaLetterStream(opts: {
   recipientAddress: string;
 }): Promise<PostalSendResult> {
   const apiId = opts.apiId || process.env.LETTERSTREAM_API_ID;
-  const apiKey = opts.apiKey || process.env.LETTERSTREAM_API_KEY;
+  const apiKey = decryptSecretField(opts.apiKey) || process.env.LETTERSTREAM_API_KEY;
   if (!apiId || !apiKey) {
     return {
       ok: false,
@@ -120,7 +121,7 @@ export async function sendTrackingEmail(opts: {
   const host = opts.smtpHost || "smtp.ionos.com";
   const port = opts.smtpPort || 587;
   const user = opts.smtpUser || process.env.IONOS_SMTP_USER;
-  const pass = opts.smtpPass || process.env.IONOS_SMTP_PASS;
+  const pass = decryptSecretField(opts.smtpPass) || process.env.IONOS_SMTP_PASS;
   if (!user || !pass || !opts.to) return;
 
   try {

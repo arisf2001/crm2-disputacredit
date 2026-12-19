@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { saveUploadedFile } from "@/lib/storage";
 import { addBusinessDays } from "@/lib/format";
 import { ensureSeeded } from "@/lib/seed";
+import { logAudit, createNotification, ensureTask } from "@/lib/audit";
 
 export async function GET(
   _req: Request,
@@ -15,6 +17,16 @@ export async function GET(
   });
   if (!prospect) {
     return NextResponse.json({ error: "Enlace de contrato no válido." }, { status: 404 });
+  }
+  if (
+    prospect.contractExpiresAt &&
+    !prospect.contractSignedAt &&
+    prospect.contractExpiresAt < new Date()
+  ) {
+    return NextResponse.json(
+      { error: "Este enlace de contrato ha expirado. Solicita un enlace nuevo a tu asesor." },
+      { status: 410 }
+    );
   }
 
   const [agency, contract] = await Promise.all([
@@ -59,6 +71,16 @@ export async function POST(
   });
   if (!prospect) {
     return NextResponse.json({ error: "Contrato no encontrado." }, { status: 404 });
+  }
+  if (
+    prospect.contractExpiresAt &&
+    !prospect.contractSignedAt &&
+    prospect.contractExpiresAt < new Date()
+  ) {
+    return NextResponse.json(
+      { error: "Este enlace de contrato ha expirado." },
+      { status: 410 }
+    );
   }
 
   const form = await req.formData();
@@ -126,9 +148,11 @@ export async function POST(
     ["proofOfAddress", "PROOF_OF_ADDRESS"],
   ];
 
+  let uploadedCount = 0;
   for (const [field, docType] of uploads) {
     const f = form.get(field);
     if (f instanceof File && f.size > 0) {
+      uploadedCount++;
       const buf = Buffer.from(await f.arrayBuffer());
       const saved = await saveUploadedFile("client-docs", f.name, buf);
       await prisma.clientDocument.create({
@@ -144,15 +168,81 @@ export async function POST(
     }
   }
 
+  const signedAt = new Date();
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  const ua = req.headers.get("user-agent") || "unknown";
+  const activeContract = await prisma.contractTemplate.findFirst({
+    where: { isActive: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  const contractVersion = activeContract?.version || "v1.0";
+  const signatureHash = crypto
+    .createHash("sha256")
+    .update(
+      JSON.stringify({
+        prospectId: prospect.id,
+        signatureName,
+        signedAt: signedAt.toISOString(),
+        ip,
+        contractVersion,
+        contractBodyHash: crypto
+          .createHash("sha256")
+          .update(activeContract?.bodyText || "")
+          .digest("hex"),
+      })
+    )
+    .digest("hex");
+
+  const onboardingStatus = uploadedCount >= 2 ? "DOCS_COMPLETE" : "DOCS_PENDING";
+  await prisma.client.update({
+    where: { id: clientId },
+    data: { onboardingStatus, source: prospect.source || undefined },
+  });
+
   await prisma.prospect.update({
     where: { id: prospect.id },
     data: {
       status: "CLIENTE_FIRMADO",
-      contractSignedAt: new Date(),
+      contractSignedAt: signedAt,
+      contractVersion,
       signatureName,
+      signatureHash,
+      signatureIp: ip,
+      signatureUserAgent: ua.slice(0, 400),
       convertedClientId: clientId,
     },
   });
 
-  return NextResponse.json({ ok: true, clientId });
+  await logAudit({
+    clientId,
+    actorName: signatureName,
+    action: "CONTRACT_SIGNED",
+    entityType: "Prospect",
+    entityId: prospect.id,
+    summary: `Contrato ${contractVersion} firmado electrónicamente (SHA-256: ${signatureHash.slice(0, 12)}…)`,
+  });
+  await createNotification({
+    recipientId: prospect.assignedToId,
+    eventType: "CONTRACT_SIGNED",
+    title: `Contrato firmado: ${prospect.fullName}`,
+    body: `${uploadedCount} documento(s) anexados. Estado: ${onboardingStatus}.`,
+    entityType: "Client",
+    entityId: clientId,
+  });
+  const reviewDue = new Date();
+  reviewDue.setDate(reviewDue.getDate() + 1);
+  await ensureTask({
+    dedupeKey: `docs-review:${clientId}`,
+    clientId,
+    assigneeId: prospect.assignedToId || null,
+    type: "DOCS_REVIEW",
+    title: `Verificar documentación inicial — ${prospect.fullName}`,
+    description: `Contrato firmado (${contractVersion}). Verificar ID, SSN y comprobante.`,
+    dueDate: reviewDue,
+  });
+
+  return NextResponse.json({ ok: true, clientId, signatureHash });
 }

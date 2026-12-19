@@ -20,6 +20,7 @@ import {
   formatUSD,
   getInitials,
 } from "@/lib/format";
+import { TasksAndEventsPanel } from "./TasksAndEventsPanel";
 
 // 1. NUEVOS CLIENTES
 export function NewClientsTab({
@@ -108,14 +109,36 @@ export function NewClientsTab({
                   </div>
                 </div>
               </button>
-              <button
-                type="button"
-                onClick={() => markReceived(c.id)}
-                className="crm-btn-secondary text-xs"
-              >
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                Marcar recibido
-              </button>
+              <div className="flex items-center gap-2">
+                <select
+                  className="crm-input text-xs py-1.5 w-44"
+                  value={(c as unknown as { onboardingStatus?: string }).onboardingStatus || "DOCS_PENDING"}
+                  onChange={async (e) => {
+                    await fetch(`/api/clients/${c.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ onboardingStatus: e.target.value }),
+                    });
+                    onToast("Estado de incorporación actualizado");
+                    load();
+                  }}
+                >
+                  <option value="CONTRACT_SIGNED">Contrato firmado</option>
+                  <option value="DOCS_PENDING">Documentación pendiente</option>
+                  <option value="DOCS_COMPLETE">Documentación completa</option>
+                  <option value="REPORT_PENDING">Reporte pendiente</option>
+                  <option value="READY_FOR_AUDIT">Listo para auditoría</option>
+                  <option value="ONBOARDED">Incorporación completada</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => markReceived(c.id)}
+                  className="crm-btn-secondary text-xs"
+                >
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  Marcar recibido
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -589,11 +612,36 @@ export function NotificationsTab({
           </div>
         )}
       </div>
+      <NotificationsEventsBridge onToast={onToast} />
     </div>
   );
 }
 
-// 4. EMPLEADOS
+function NotificationsEventsBridge({ onToast }: { onToast: (msg: string) => void }) {
+  const [events, setEvents] = useState<
+    Array<{ id: string; eventType: string; title: string; body: string | null; readAt: string | null; createdAt: string }>
+  >([]);
+  const loadEvents = useCallback(async () => {
+    const res = await fetch("/api/notifications");
+    if (res.ok) {
+      const d = await res.json();
+      setEvents(d.events || []);
+    }
+  }, []);
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
+  async function markAllRead() {
+    await fetch("/api/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ markAllRead: true }),
+    });
+    onToast("Notificaciones marcadas como leídas");
+    loadEvents();
+  }
+  return <TasksAndEventsPanel events={events} onMarkAllRead={markAllRead} onToast={onToast} />;
+}
 export function EmployeesTab({
   onChanged,
   onToast,

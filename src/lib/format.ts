@@ -95,8 +95,9 @@ export const MONITORING_PLATFORMS = [
 
 export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administrador",
-  ASISTENTE: "Asistente",
-  CLOSER: "Closer",
-  DISPUTER: "Disputer",
-  MEDIA_BUYER: "Media buyer",
+  SUPERVISOR: "Supervisor",
+  SPECIALIST: "Especialista de crédito",
+  SALES: "Representante comercial",
+  OPERATIONS: "Personal de operaciones",
+  DISPUTER: "Especialista de crédito",
 };

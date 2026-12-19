@@ -3,6 +3,107 @@ import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile } from "@/lib/storage";
 import { sendLetterViaLetterStream, sendTrackingEmail } from "@/lib/postal";
+import { hasPermission } from "@/lib/permissions";
+import { logAudit, createNotification, ensureTask } from "@/lib/audit";
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await getCurrentAuth();
+  if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  const { id } = await context.params;
+  const body = await req.json().catch(() => ({}));
+  const action = String(body.action || "").toUpperCase();
+
+  if (action === "APPROVE" || action === "REJECT" || action === "APPROVE_ALL_CLIENT") {
+    if (!hasPermission(auth.employee, "approve_disputes")) {
+      return NextResponse.json(
+        { error: "Tu rol no tiene permiso para aprobar o rechazar cartas de disputa." },
+        { status: 403 }
+      );
+    }
+  }
+
+  if (action === "APPROVE_ALL_CLIENT" && id.startsWith("ALL_CLIENT_")) {
+    const clientId = id.replace("ALL_CLIENT_", "");
+    await prisma.disputeLetter.updateMany({
+      where: { clientId, approvalStatus: "DRAFT" },
+      data: {
+        approvalStatus: "APPROVED",
+        approvedById: auth.employee.id,
+        approvedAt: new Date(),
+      },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId,
+      action: "LETTERS_APPROVED",
+      entityType: "DisputeLetter",
+      summary: "Cartas de la ronda aprobadas para envío",
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  const letter = await prisma.disputeLetter.findUnique({ where: { id } });
+  if (!letter) return NextResponse.json({ error: "Carta no encontrada" }, { status: 404 });
+
+  if (action === "APPROVE") {
+    const updated = await prisma.disputeLetter.update({
+      where: { id },
+      data: {
+        approvalStatus: "APPROVED",
+        approvedById: auth.employee.id,
+        approvedAt: new Date(),
+      },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: letter.clientId,
+      action: "LETTER_APPROVED",
+      entityType: "DisputeLetter",
+      entityId: id,
+      summary: `Carta aprobada: ${letter.title}`,
+    });
+    return NextResponse.json({ letter: updated });
+  }
+
+  if (action === "REJECT") {
+    const updated = await prisma.disputeLetter.update({
+      where: { id },
+      data: { approvalStatus: "REJECTED" },
+    });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: letter.clientId,
+      action: "LETTER_REJECTED",
+      entityType: "DisputeLetter",
+      entityId: id,
+      summary: `Carta rechazada: ${letter.title}`,
+    });
+    return NextResponse.json({ letter: updated });
+  }
+
+  if (action === "MARK_DELIVERED") {
+    const updated = await prisma.disputeLetter.update({
+      where: { id },
+      data: { deliveredAt: new Date() },
+    });
+    await createNotification({
+      eventType: "DELIVERY_CONFIRMED",
+      title: `Entrega confirmada: ${letter.title}`,
+      body: `Tracking: ${letter.trackingNumber || "N/A"}`,
+      entityType: "DisputeLetter",
+      entityId: id,
+    });
+    return NextResponse.json({ letter: updated });
+  }
+
+  return NextResponse.json({ error: "Acción inválida" }, { status: 400 });
+}
 
 export async function POST(
   _req: Request,
@@ -18,6 +119,12 @@ export async function POST(
   });
   if (!letter || !letter.pdfPath) {
     return NextResponse.json({ error: "Carta o PDF no encontrado" }, { status: 404 });
+  }
+  if (letter.approvalStatus !== "APPROVED") {
+    return NextResponse.json(
+      { error: "Debes aprobar la carta antes de enviarla por correo postal." },
+      { status: 400 }
+    );
   }
 
   const config = await prisma.agencyConfig.findUnique({ where: { id: "default" } });
@@ -54,7 +161,38 @@ export async function POST(
     },
   });
 
-  if (auth.employee.email) {
+  await logAudit({
+    actorId: auth.employee.id,
+    actorName: auth.employee.name,
+    clientId: letter.clientId,
+    action: "LETTER_MAILED",
+    entityType: "DisputeLetter",
+    entityId: id,
+    summary: `Carta enviada vía ${res.provider}: ${letter.title} (${res.trackingNumber || "sin tracking"})`,
+  });
+
+  await createNotification({
+    recipientId: letter.client.assignedToId,
+    eventType: "LETTER_SENT",
+    title: `Carta enviada: ${letter.client.fullName}`,
+    body: `${letter.title} · Tracking: ${res.trackingNumber || "N/A"}`,
+    entityType: "DisputeLetter",
+    entityId: id,
+  });
+
+  const due = new Date();
+  due.setDate(due.getDate() + 30);
+  await ensureTask({
+    dedupeKey: `postal-followup:${letter.clientId}:r${letter.round}`,
+    clientId: letter.clientId,
+    assigneeId: letter.client.assignedToId || auth.employee.id,
+    type: "POSTAL_FOLLOWUP",
+    title: `Seguimiento postal Ronda ${letter.round} — ${letter.client.fullName}`,
+    description: "Recordatorio operativo a 30 días para revisar entrega y respuestas de los burós.",
+    dueDate: due,
+  });
+
+  if (auth.employee.email && auth.employee.email.includes("@")) {
     await sendTrackingEmail({
       smtpHost: config?.smtpHost,
       smtpPort: config?.smtpPort,

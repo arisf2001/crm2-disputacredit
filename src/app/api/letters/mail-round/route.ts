@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendLetterViaLetterStream, sendTrackingEmail } from "@/lib/postal";
+import { logAudit, createNotification, ensureTask } from "@/lib/audit";
 
 export async function POST(req: Request) {
   const auth = await getCurrentAuth();
@@ -17,7 +18,10 @@ export async function POST(req: Request) {
     where: { id: clientId },
     include: {
       letters: {
-        where: { mailStatus: { in: ["NOT_SENT", "FAILED"] } },
+        where: {
+          approvalStatus: "APPROVED",
+          mailStatus: { in: ["NOT_SENT", "FAILED"] },
+        },
       },
     },
   });
@@ -26,7 +30,7 @@ export async function POST(req: Request) {
   }
   if (client.letters.length === 0) {
     return NextResponse.json(
-      { error: "No hay cartas pendientes por enviar." },
+      { error: "No hay cartas APROBADAS pendientes por enviar. Aprueba las cartas antes de enviar la ronda." },
       { status: 400 }
     );
   }
@@ -69,7 +73,38 @@ export async function POST(req: Request) {
     }
   }
 
-  if (sentCount > 0 && auth.employee.email) {
+  if (sentCount > 0) {
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      clientId: client.id,
+      action: "ROUND_MAILED",
+      entityType: "Client",
+      entityId: client.id,
+      summary: `Ronda ${client.currentRound} enviada (${sentCount} cartas)`,
+    });
+    await createNotification({
+      recipientId: client.assignedToId,
+      eventType: "LETTER_SENT",
+      title: `Ronda ${client.currentRound} enviada: ${client.fullName}`,
+      body: `${sentCount} carta(s) enviada(s) vía LetterStream.`,
+      entityType: "Client",
+      entityId: client.id,
+    });
+    const due = new Date();
+    due.setDate(due.getDate() + 30);
+    await ensureTask({
+      dedupeKey: `postal-followup:${client.id}:r${client.currentRound}`,
+      clientId: client.id,
+      assigneeId: client.assignedToId || auth.employee.id,
+      type: "POSTAL_FOLLOWUP",
+      title: `Seguimiento postal Ronda ${client.currentRound} — ${client.fullName}`,
+      description: "Recordatorio operativo a 30 días para revisar entrega y respuestas de los burós.",
+      dueDate: due,
+    });
+  }
+
+  if (sentCount > 0 && auth.employee.email && auth.employee.email.includes("@")) {
     await sendTrackingEmail({
       smtpHost: config?.smtpHost,
       smtpPort: config?.smtpPort,

@@ -450,6 +450,28 @@ export function SalesTab({
                       Registrar pago
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const next = (s as unknown as { commissionStatus?: string }).commissionStatus === "PAID" ? "PENDING" : "PAID";
+                      await fetch(`/api/sales/${s.id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ action: "SETTLE_COMMISSION", commissionStatus: next }),
+                      });
+                      onToast(next === "PAID" ? "Comisión liquidada" : "Comisión marcada pendiente");
+                      load();
+                    }}
+                    className={`text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border ${
+                      (s as unknown as { commissionStatus?: string }).commissionStatus === "PAID"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {(s as unknown as { commissionStatus?: string }).commissionStatus === "PAID"
+                      ? "Comisión pagada"
+                      : "Liquidar comisión"}
+                  </button>
                 </div>
               </div>
             ))

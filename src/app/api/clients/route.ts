@@ -3,6 +3,8 @@ import { getCurrentAuth, encryptText } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveUploadedFile } from "@/lib/storage";
 import { addBusinessDays } from "@/lib/format";
+import { hasPermission, maskSsnForRole } from "@/lib/permissions";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(req: Request) {
   const auth = await getCurrentAuth();
@@ -11,6 +13,8 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get("q") || "").trim().toLowerCase();
   const assignedTo = searchParams.get("assignedTo") || "ALL";
+  const statusFilter = searchParams.get("status") || "ALL";
+  const roundFilter = searchParams.get("round") || "ALL";
   const onlyNew = searchParams.get("onlyNew") === "1";
   const unfinishedOnly = searchParams.get("unfinished") === "1";
   const duplicatesOnly = searchParams.get("duplicates") === "1";
@@ -20,6 +24,13 @@ export async function GET(req: Request) {
     where.assignedToId = null;
   } else if (assignedTo && assignedTo !== "ALL") {
     where.assignedToId = assignedTo;
+  }
+  if (statusFilter && statusFilter !== "ALL") {
+    where.status = statusFilter;
+  }
+  if (roundFilter && roundFilter !== "ALL") {
+    const rn = parseInt(roundFilter, 10);
+    if (!Number.isNaN(rn)) where.currentRound = rn;
   }
   if (onlyNew) {
     where.isNewClient = true;
@@ -62,18 +73,26 @@ export async function GET(req: Request) {
     }
   }
 
+  const canSsnSearch = hasPermission(auth.employee, "ssn_search");
   let filtered = allClients;
   if (duplicatesOnly) {
     filtered = filtered.filter((c) => dupIds.has(c.id));
   }
   if (q) {
+    const digits = q.replace(/\D/g, "");
     filtered = filtered.filter(
       (c) =>
         c.fullName.toLowerCase().includes(q) ||
         (c.email || "").toLowerCase().includes(q) ||
-        (c.phone || "").toLowerCase().includes(q)
+        (c.phone || "").toLowerCase().includes(q) ||
+        (canSsnSearch && digits.length === 4 && c.ssnLast4 === digits)
     );
   }
+
+  const safeClients = filtered.map((c) => ({
+    ...c,
+    ssnLast4: maskSsnForRole(c.ssnLast4, auth.employee),
+  }));
 
   const unfinishedCount = await prisma.client.count({
     where: {
@@ -82,7 +101,7 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({
-    clients: filtered,
+    clients: safeClients,
     totalCount: allClients.length,
     unfinishedCount,
     duplicateCount: dupIds.size,

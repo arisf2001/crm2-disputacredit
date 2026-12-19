@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import path from "path";
 import { getCurrentAuth } from "@/lib/auth";
 import { readStoredFile } from "@/lib/storage";
+import { hasPermission } from "@/lib/permissions";
 
 const MIME_MAP: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -23,6 +24,15 @@ export async function GET(
 
   const { path: segments } = await context.params;
   const relPath = segments.join("/");
+  if (
+    (relPath.startsWith("client-docs/") || relPath.startsWith("bureau-responses/")) &&
+    !hasPermission(auth.employee, "sensitive_docs")
+  ) {
+    return NextResponse.json(
+      { error: "Tu rol no tiene permiso para acceder a documentos de identidad o respuestas." },
+      { status: 403 }
+    );
+  }
   const { searchParams } = new URL(req.url);
   const download = searchParams.get("download") === "1";
 

@@ -3,6 +3,8 @@ import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { BUREAU_INFO } from "@/lib/format";
 import { generateDisputeLetterPdf } from "@/lib/pdf-generator";
+import { hasPermission } from "@/lib/permissions";
+import { logAudit, createNotification } from "@/lib/audit";
 
 function formatClientAddress(c: {
   address?: string | null;
@@ -35,9 +37,16 @@ function renderTemplate(
 export async function POST(req: Request) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  if (!hasPermission(auth.employee, "disputes")) {
+    return NextResponse.json({ error: "Sin permiso para generar cartas" }, { status: 403 });
+  }
 
   const body = await req.json().catch(() => ({}));
   const clientId = String(body.clientId || "");
+  const groupingMode = String(body.groupingMode || "AUTO").toUpperCase();
+  const attachedDocTypes: string[] | null = Array.isArray(body.attachedDocTypes)
+    ? body.attachedDocTypes.map((x: unknown) => String(x))
+    : null;
   if (!clientId) {
     return NextResponse.json({ error: "Falta clientId" }, { status: 400 });
   }
@@ -75,12 +84,14 @@ export async function POST(req: Request) {
   });
   const clientAddr = formatClientAddress(client);
 
-  const docs = client.documents.map((d) => ({
-    type: d.type,
-    fileName: d.fileName,
-    mimeType: d.mimeType,
-    filePath: d.filePath,
-  }));
+  const docs = client.documents
+    .filter((d) => !attachedDocTypes || attachedDocTypes.includes(d.type))
+    .map((d) => ({
+      type: d.type,
+      fileName: d.fileName,
+      mimeType: d.mimeType,
+      filePath: d.filePath,
+    }));
 
   const specs: Array<{
     title: string;
@@ -132,7 +143,22 @@ export async function POST(req: Request) {
   const creditorGroups = new Map<string, typeof client.items>();
 
   for (const item of client.items) {
-    if (
+    if (groupingMode === "BY_ACCOUNT") {
+      const key = `${item.bureau}::${item.templateType}::${item.id}`;
+      bureauGroups.set(key, [item]);
+    } else if (groupingMode === "BY_BUREAU") {
+      const key = `${item.bureau}::PPL_R${round}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+    } else if (groupingMode === "BY_TYPE") {
+      const key = `${item.bureau}::${item.category}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+    } else if (groupingMode === "BY_CREDITOR") {
+      const normCred = item.creditorName.trim().toUpperCase();
+      creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), item]);
+    } else if (groupingMode === "BY_ROUND") {
+      const key = `${item.bureau}::ROUND_${round}`;
+      bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
+    } else if (
       item.category === "HARD_INQUIRY" ||
       item.category === "LATE_PAYMENT" ||
       item.category === "PERSONAL_INFO"
@@ -140,7 +166,6 @@ export async function POST(req: Request) {
       const key = `${item.bureau}::${item.templateType}`;
       bureauGroups.set(key, [...(bureauGroups.get(key) || []), item]);
     } else {
-      // Group all accounts of the same creditor into ONE letter (just like Vaelloo: "PPL AGRESIVO R2 agrupa todas las cuentas de cada acreedor en una sola carta")
       const normCred = item.creditorName.trim().toUpperCase();
       creditorGroups.set(normCred, [...(creditorGroups.get(normCred) || []), item]);
     }
@@ -263,10 +288,31 @@ export async function POST(req: Request) {
         pdfPath: pdf.relPath,
         pageCount: pdf.pageCount,
         includesDocs: docs.length > 0,
+        attachedDocTypes: attachedDocTypes ? JSON.stringify(attachedDocTypes) : null,
+        groupingMode,
+        approvalStatus: "DRAFT",
       },
     });
     created.push(letter);
   }
+
+  await logAudit({
+    actorId: auth.employee.id,
+    actorName: auth.employee.name,
+    clientId: client.id,
+    action: "LETTERS_GENERATED",
+    entityType: "DisputeLetter",
+    summary: `${created.length} carta(s) generada(s) en borrador (${groupingMode}) para ${client.fullName}`,
+  });
+
+  await createNotification({
+    recipientId: client.assignedToId,
+    eventType: "LETTER_PENDING_APPROVAL",
+    title: `${created.length} carta(s) pendientes de aprobación`,
+    body: `Cliente: ${client.fullName} (Ronda ${round}). Aprueba cada carta antes de enviarla.`,
+    entityType: "Client",
+    entityId: client.id,
+  });
 
   return NextResponse.json({
     letters: created,
