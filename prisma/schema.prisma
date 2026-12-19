@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AgencyConfig {
+  id                  String   @id @default("default")
+  agencyName          String   @default("DISPUTA CREDIT")
+  brandSubtitle       String   @default("SISTEMA DE REPARACIÓN DE CRÉDITO")
+  logoPath            String?
+  welcomeVideoUrl     String?
+  openaiApiKey        String?  @db.Text
+  openaiModel         String   @default("gpt-4o-mini")
+  letterstreamApiId   String?
+  letterstreamApiKey  String?  @db.Text
+  mailCostPerLetter   Float    @default(1.80)
+  smtpHost            String?
+  smtpPort            Int      @default(587)
+  smtpUser            String?
+  smtpPass            String?  @db.Text
+  smtpFrom            String?
+  affCreditHero       String?  @db.Text
+  affSmartCredit      String?  @db.Text
+  affMyFreeScoreNow   String?  @db.Text
+  affIdentityIQ       String?  @db.Text
+  updatedAt           DateTime @updatedAt
+}
+
+model Employee {
+  id              String        @id @default(cuid())
+  name            String
+  email           String        @unique
+  passwordHash    String
+  role            String        @default("DISPUTER")
+  status          String        @default("ACTIVE")
+  commissionType  String        @default("NONE")
+  commissionValue Float         @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  sessions         UserSession[]
+  assignedClients  Client[]      @relation("AssignedClients")
+  soldClients      Client[]      @relation("SoldClients")
+  assignedProspects Prospect[]   @relation("AssignedProspects")
+  createdProspects Prospect[]    @relation("CreatedProspects")
+  sales            Sale[]
+}
+
+model UserSession {
+  id             String    @id @default(cuid())
+  employeeId     String
+  tokenHash      String    @unique
+  deviceLabel    String
+  userAgent      String?   @db.Text
+  ipAddress      String?
+  lastActivityAt DateTime  @default(now())
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+model Client {
+  id                   String    @id @default(cuid())
+  fullName             String
+  email                String?
+  phone                String?
+  address              String?
+  apartment            String?
+  city                 String?
+  state                String?
+  zip                  String?
+  dob                  String?
+  ssnLast4             String?
+  assignedToId         String?
+  sellerId             String?
+  startDate            DateTime  @default(now())
+  currentRound         Int       @default(1)
+  status               String    @default("WAITING_REPORT")
+  isNewClient          Boolean   @default(false)
+  receivedAt           DateTime?
+  cancellationDeadline DateTime?
+  cancelledAt          DateTime?
+  monitoringPlatform   String    @default("NONE")
+  monitoringEmail      String?
+  monitoringPassEnc    String?   @db.Text
+  notes                String?   @db.Text
+  lastRoundFinishedAt  DateTime?
+  nextRoundDueAt       DateTime?
+  updateSentAt         DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  assignedTo Employee?        @relation("AssignedClients", fields: [assignedToId], references: [id], onDelete: SetNull)
+  seller     Employee?        @relation("SoldClients", fields: [sellerId], references: [id], onDelete: SetNull)
+  documents  ClientDocument[]
+  reports    CreditReport[]
+  items      NegativeItem[]
+  letters    DisputeLetter[]
+  sales      Sale[]
+
+  @@index([assignedToId])
+  @@index([status])
+  @@index([nextRoundDueAt])
+}
+
+model ClientDocument {
+  id        String   @id @default(cuid())
+  clientId  String
+  type      String
+  fileName  String
+  mimeType  String
+  fileSize  Int
+  filePath  String
+  createdAt DateTime @default(now())
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+}
+
+model CreditReport {
+  id              String   @id @default(cuid())
+  clientId        String?
+  prospectId      String?
+  platform        String   @default("CREDIT_HERO_SCORE")
+  accountEmail    String?
+  reportDate      DateTime @default(now())
+  fileName        String
+  filePath        String
+  mimeType        String   @default("application/pdf")
+  status          String   @default("UPLOADED")
+  progress        Int      @default(0)
+  progressMessage String?
+  summaryJson     String?  @db.LongText
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  client   Client?        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  prospect Prospect?      @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  items    NegativeItem[]
+  letters  DisputeLetter[]
+
+  @@index([clientId])
+  @@index([prospectId])
+}
+
+model NegativeItem {
+  id                  String   @id @default(cuid())
+  reportId            String
+  clientId            String?
+  bureau              String
+  creditorName        String
+  creditorAddress     String?  @db.Text
+  accountNumber       String?
+  category            String
+  accountType         String?
+  statusText          String?
+  balance             String?
+  dateOpened          String?
+  isDisputable        Boolean  @default(true)
+  nonDisputableReason String?
+  selected            Boolean  @default(true)
+  templateType        String   @default("PPL_R1")
+  reason              String?  @db.Text
+  instruction         String?  @db.Text
+  round               Int      @default(1)
+  createdAt           DateTime @default(now())
+
+  report CreditReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  client Client?      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([clientId])
+}
+
+model DisputeLetter {
+  id               String    @id @default(cuid())
+  clientId         String
+  reportId         String?
+  round            Int       @default(1)
+  title            String
+  recipientType    String    @default("BUREAU")
+  recipientName    String
+  recipientAddress String?   @db.Text
+  bureau           String?
+  templateUsed     String?
+  itemIdsJson      String?   @db.Text
+  bodyText         String    @db.LongText
+  pdfPath          String?
+  pageCount        Int       @default(1)
+  includesDocs     Boolean   @default(true)
+  mailStatus       String    @default("NOT_SENT")
+  mailProvider     String?
+  trackingNumber   String?
+  mailCost         Float?
+  mailedAt         DateTime?
+  createdAt        DateTime  @default(now())
+
+  client Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  report CreditReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([clientId])
+  @@index([round])
+}
+
+model Prospect {
+  id                String    @id @default(cuid())
+  fullName          String
+  email             String?
+  phone             String?
+  status            String    @default("NUEVO")
+  assignedToId      String?
+  createdById       String?
+  quotedAmount      Float?
+  notes             String?   @db.Text
+  contractToken     String    @unique
+  contractSignedAt  DateTime?
+  signatureName     String?
+  signatureData     String?   @db.LongText
+  convertedClientId String?
+  analysisCount     Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  assignedTo Employee?      @relation("AssignedProspects", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  Employee?      @relation("CreatedProspects", fields: [createdById], references: [id], onDelete: SetNull)
+  reports    CreditReport[]
+
+  @@index([status])
+  @@index([assignedToId])
+}
+
+model Sale {
+  id          String   @id @default(cuid())
+  clientId    String
+  sellerId    String?
+  totalAmount Float
+  paidAmount  Float    @default(0)
+  saleDate    DateTime @default(now())
+  status      String   @default("ACTIVE")
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  seller       Employee?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  installments Installment[]
+
+  @@index([clientId])
+  @@index([sellerId])
+  @@index([saleDate])
+}
+
+model Installment {
+  id            String    @id @default(cuid())
+  saleId        String
+  amount        Float
+  dueDate       DateTime
+  paidAt        DateTime?
+  status        String    @default("PENDING")
+  paymentMethod String?
+  createdAt     DateTime  @default(now())
+
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId])
+  @@index([dueDate])
+}
+
+model LetterTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  round     Int      @default(1)
+  category  String
+  isNative  Boolean  @default(true)
+  fileName  String?
+  filePath  String?
+  bodyText  String   @db.LongText
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContractTemplate {
+  id        String   @id @default(cuid())
+  name      String
+  bodyText  String   @db.LongText
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
