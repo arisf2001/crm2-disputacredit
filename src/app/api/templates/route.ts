@@ -3,6 +3,8 @@ import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveUploadedFile, deleteStoredFile } from "@/lib/storage";
 import { ensureSeeded } from "@/lib/seed";
+import { normalizeRole } from "@/lib/permissions";
+import { logAudit } from "@/lib/audit";
 
 export async function GET() {
   await ensureSeeded();
@@ -112,14 +114,47 @@ export async function DELETE(req: Request) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
+  // Solo el administrador puede eliminar plantillas
+  if (normalizeRole(auth.employee.role) !== "ADMIN") {
+    return NextResponse.json(
+      { error: "Solo el administrador tiene permiso para eliminar plantillas." },
+      { status: 403 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
+  const kind = searchParams.get("kind") || "LETTER";
   if (!id) return NextResponse.json({ error: "Falta id" }, { status: 400 });
 
-  const tpl = await prisma.letterTemplate.findUnique({ where: { id } });
-  if (tpl && !tpl.isNative) {
-    await deleteStoredFile(tpl.filePath);
-    await prisma.letterTemplate.delete({ where: { id } });
+  if (kind === "CONTRACT") {
+    const c = await prisma.contractTemplate.findUnique({ where: { id } });
+    if (!c) return NextResponse.json({ error: "Contrato no encontrado" }, { status: 404 });
+    await prisma.contractTemplate.delete({ where: { id } });
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      action: "CONTRACT_TEMPLATE_DELETED",
+      entityType: "CONTRACT_TEMPLATE",
+      entityId: id,
+      summary: `Plantilla de contrato eliminada: ${c.name}`,
+    });
+    return NextResponse.json({ ok: true });
   }
+
+  const tpl = await prisma.letterTemplate.findUnique({ where: { id } });
+  if (!tpl) return NextResponse.json({ error: "Plantilla no encontrada" }, { status: 404 });
+  if (tpl.filePath) {
+    await deleteStoredFile(tpl.filePath);
+  }
+  await prisma.letterTemplate.delete({ where: { id } });
+  await logAudit({
+    actorId: auth.employee.id,
+    actorName: auth.employee.name,
+    action: "LETTER_TEMPLATE_DELETED",
+    entityType: "LETTER_TEMPLATE",
+    entityId: id,
+    summary: `Plantilla de carta eliminada: ${tpl.name} (${tpl.code})`,
+  });
   return NextResponse.json({ ok: true });
 }

@@ -867,7 +867,13 @@ export function EmployeesTab({
 }
 
 // 5. PLANTILLAS (matches Vaelloo frame_005)
-export function TemplatesTab({ onToast }: { onToast: (msg: string) => void }) {
+export function TemplatesTab({
+  isAdmin = false,
+  onToast,
+}: {
+  isAdmin?: boolean;
+  onToast: (msg: string) => void;
+}) {
   const [letterTemplates, setLetterTemplates] = useState<
     Array<{
       id: string;
@@ -1045,6 +1051,28 @@ export function TemplatesTab({ onToast }: { onToast: (msg: string) => void }) {
               >
                 Ver / editar
               </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!confirm(`¿Eliminar definitivamente la plantilla "${tpl.name}"?`)) return;
+                    const res = await fetch(`/api/templates?id=${encodeURIComponent(tpl.id)}`, {
+                      method: "DELETE",
+                    });
+                    const d = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                      onToast("Plantilla eliminada");
+                      load();
+                    } else {
+                      onToast(d.error || "No se pudo eliminar la plantilla");
+                    }
+                  }}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  title="Eliminar plantilla (solo administrador)"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         );

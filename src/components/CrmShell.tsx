@@ -760,7 +760,12 @@ export function CrmShell({ initialMe }: { initialMe: MeData }) {
         )}
 
         {/* TAB 8: PLANTILLAS */}
-        {tab === "plantillas" && <TemplatesTab onToast={showToast} />}
+        {tab === "plantillas" && (
+          <TemplatesTab
+            isAdmin={me.employee.role.toUpperCase() === "ADMIN"}
+            onToast={showToast}
+          />
+        )}
 
         {/* TAB 9: CONEXIÓN */}
         {tab === "conexion" && <ConnectionTab onToast={showToast} />}

@@ -220,36 +220,39 @@ export async function ensureSeeded() {
       });
     }
 
-    for (const tpl of DEFAULT_TEMPLATES) {
-      await prisma.letterTemplate.upsert({
-        where: { code: tpl.code },
-        update: {},
-        create: {
-          code: tpl.code,
-          name: tpl.name,
-          round: tpl.round,
-          category: tpl.category,
-          isNative: true,
-          fileName: tpl.fileName,
-          bodyText: tpl.bodyText,
-        },
-      });
-    }
+    const existingTplCount = await prisma.letterTemplate.count();
+    if (existingTplCount === 0) {
+      for (const tpl of DEFAULT_TEMPLATES) {
+        await prisma.letterTemplate.upsert({
+          where: { code: tpl.code },
+          update: {},
+          create: {
+            code: tpl.code,
+            name: tpl.name,
+            round: tpl.round,
+            category: tpl.category,
+            isNative: true,
+            fileName: tpl.fileName,
+            bodyText: tpl.bodyText,
+          },
+        });
+      }
 
-    for (const tpl of MASTER_ENGLISH_TEMPLATES) {
-      await prisma.letterTemplate.upsert({
-        where: { code: tpl.code },
-        update: {},
-        create: {
-          code: tpl.code,
-          name: tpl.name,
-          round: tpl.round,
-          category: tpl.category,
-          isNative: true,
-          fileName: `${tpl.code}.pdf`,
-          bodyText: tpl.bodyText,
-        },
-      });
+      for (const tpl of MASTER_ENGLISH_TEMPLATES) {
+        await prisma.letterTemplate.upsert({
+          where: { code: tpl.code },
+          update: {},
+          create: {
+            code: tpl.code,
+            name: tpl.name,
+            round: tpl.round,
+            category: tpl.category,
+            isNative: true,
+            fileName: `${tpl.code}.pdf`,
+            bodyText: tpl.bodyText,
+          },
+        });
+      }
     }
 
     const contractCount = await prisma.contractTemplate.count();
