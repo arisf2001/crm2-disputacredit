@@ -245,7 +245,9 @@ function makeLetterBody(opts: {
   const recAddr = opts.recipientRole === "CRA" ? "{{BUREAU_ADDRESS}}" : "{{RECIPIENT_ADDRESS}}";
   return `{{CLIENT_NAME}}
 {{CLIENT_ADDRESS}}
-SSN (Last 4): XXX-XX-{{CLIENT_SSN4}} | DOB: {{CLIENT_DOB}}
+
+SSN (Last 4): XXX-XX-{{CLIENT_SSN4}}
+DOB: {{CLIENT_DOB}}
 
 {{DATE}}
 
@@ -258,19 +260,15 @@ To Whom It May Concern:
 
 ${opts.opening}
 
-ACCOUNT(S) AT ISSUE:
+ACCOUNT IDENTIFICATION
+
 {{ACCOUNTS_LIST}}
 
-FACTUAL BASIS & DISPUTE ANALYSIS:
 {{DISPUTE_REASON}}
 
-APPLICABLE LEGAL AUTHORITY:
-${opts.legalParagraph}
+ENCLOSED DOCUMENTATION
 
-ENCLOSED VERIFICATION & SUPPORTING DOCUMENTATION:
 {{EVIDENCE_LIST}}
-
-${opts.closingDemand}
 
 Sincerely,
 

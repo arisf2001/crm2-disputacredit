@@ -79,10 +79,16 @@ export async function generateDisputeLetterPdf(opts: {
       y = pageHeight - marginTop;
     }
     if (line.length > 0) {
+      const trimmed = line.trim();
       const isBold =
-        line.startsWith("RE:") ||
-        line.startsWith("Accounts:") ||
-        (idx === 0 && line === line.toUpperCase());
+        trimmed.startsWith("RE:") ||
+        trimmed === "ACCOUNT IDENTIFICATION" ||
+        trimmed === "ENCLOSED DOCUMENTATION" ||
+        trimmed.startsWith("ACCOUNT UNDER DISPUTE:") ||
+        /^(I{1,3}|IV|V|VI|VII|VIII)\.\s+[A-Z]/.test(trimmed) ||
+        (idx === 0 && trimmed === trimmed.toUpperCase()) ||
+        (idx === lines.length - 1 && trimmed === trimmed.toUpperCase()) ||
+        /^(EQUIFAX|EXPERIAN|TRANSUNION)\b/.test(trimmed);
       page.drawText(line, {
         x: marginX,
         y,

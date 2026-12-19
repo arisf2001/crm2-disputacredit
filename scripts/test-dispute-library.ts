@@ -197,8 +197,10 @@ runTest("5. Caso CON evidencia suficiente y contradicción real entre burós (fi
       { type: "SSN_CARD", fileName: "ssn.jpeg" },
     ],
   });
-  assert.ok(fields.DISPUTE_REASON.includes("1. Report Source:"));
-  assert.ok(fields.DISPUTE_REASON.includes("6. Specific Request:"));
+  assert.ok(fields.ACCOUNTS_LIST.includes("- Furnisher:"));
+  assert.ok(fields.DISPUTE_REASON.includes("I. DISPUTE OF"));
+  assert.ok(fields.DISPUTE_REASON.includes("APPLICABLE FEDERAL LAW"));
+  assert.ok(fields.DISPUTE_REASON.includes("SPECIFIC REQUESTED ACTION"));
   assert.ok(fields.DISPUTE_REASON.includes("03/06/2024"), "Real DLA/Status discrepancy missing");
   assert.ok(!fields.DISPUTE_REASON.includes("11/06/2021"), "Day-01 normalized Date Opened leaked!");
 
