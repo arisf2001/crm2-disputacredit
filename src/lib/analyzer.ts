@@ -323,21 +323,24 @@ Return valid JSON matching this schema:
       "accountNumber": string | null, // masked as shown in report
       "category": "HARD_INQUIRY" | "LATE_PAYMENT" | "COLLECTION" | "CHARGE_OFF" | "BANKRUPTCY" | "CLOSED_ACCOUNT" | "PUBLIC_RECORD" | "PERSONAL_INFO",
       "accountType": string, // e.g. "Credit Card - Late Payments (Open Account)", "Collection", "Hard Inquiry", "Public Record - Bankruptcy", "Closed Charge Account"
-      "statusText": string,
+      "statusText": string, // EXACT status + closed date + late counts as reported by THIS bureau, e.g. "Closed (04/24/2024) | Payment Status: Current | Late: 30d:1 60d:0 90d:0"
       "balance": string | null,
-      "dateOpened": string | null,
-      "dofd": string | null,
-      "dla": string | null,
-      "lastPaymentDate": string | null,
+      "dateOpened": string | null, // EXACT Date Opened reported by THIS bureau (e.g. "06/24/2019")
+      "dofd": string | null, // EXACT Date of First Delinquency if shown
+      "dla": string | null, // EXACT Date of Last Activity reported by THIS bureau (e.g. "09/01/2022")
+      "lastPaymentDate": string | null, // EXACT Last Payment date reported by THIS bureau
+      "specificReason": string | null, // Concrete factual discrepancy for THIS bureau ONLY (citing exact reported dates/status/account# and any cross-bureau difference). NEVER use generic "balance, dates, and status are inaccurate" boilerplate.
+      "specificInstruction": string | null, // Concrete requested FCRA §1681i correction naming the exact field(s) to update or delete.
       "isLinkedToOpenAccount": boolean // true ONLY for HARD_INQUIRY if the consumer has an OPEN account with that same creditor
     }
   ]
 }
 Rules:
-1. Create ONE entry per bureau where each negative item appears (so if a collection appears on EQ, EX, and TU, emit 3 items with bureau EQUIFAX, EXPERIAN, TRANSUNION).
-2. Include Hard Inquiries, Late Payments, Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts.
-3. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account (so we mark it "No disputable" and do not risk closing the client's open card).
-4. Never fabricate items or legal facts. Never refer to Metro 2 as a federal law.`;
+1. Create ONE entry per bureau where each negative item appears (so if an account appears on EQ, EX, and TU, emit 3 items with bureau EQUIFAX, EXPERIAN, TRANSUNION — each carrying THAT specific bureau's column values!).
+2. Extract exact per-bureau column values from 3-column tables (TransUnion® | Experian® | Equifax®): Account Number, Date Opened, Closed Date, Date of Last Activity (DLA), Last Payment, Balance Owed, Account Status, Payment Status, and 30/60/90 late counts.
+3. Include Hard Inquiries, Late Payments, Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts.
+4. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account.
+5. In specificReason, cite ONLY real facts and real cross-bureau contradictions present in the report (e.g. different Account #, different DLA, different Closed Date, or missing DOFD). Never fabricate facts and never refer to Metro 2 as a federal law.`;
 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -389,6 +392,8 @@ Rules:
       dofd?: string | null;
       dla?: string | null;
       lastPaymentDate?: string | null;
+      specificReason?: string | null;
+      specificInstruction?: string | null;
       isLinkedToOpenAccount?: boolean;
     }>;
   };
@@ -447,8 +452,14 @@ Rules:
         ? "Indagación vinculada a cuenta abierta (excluida automáticamente; auditable por separado)"
         : undefined,
       templateType: pickDefaultTemplate(category, opts.round),
-      reason: ri.reason,
-      instruction: ri.instruction,
+      reason:
+        typeof raw.specificReason === "string" && raw.specificReason.trim()
+          ? raw.specificReason.trim()
+          : ri.reason,
+      instruction:
+        typeof raw.specificInstruction === "string" && raw.specificInstruction.trim()
+          ? raw.specificInstruction.trim()
+          : ri.instruction,
     };
     entry.complianceNotes = buildComplianceNote(entry);
     items.push(entry);

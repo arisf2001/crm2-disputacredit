@@ -6,6 +6,7 @@ import { generateDisputeLetterPdf } from "@/lib/pdf-generator";
 import { hasPermission } from "@/lib/permissions";
 import { logAudit, createNotification } from "@/lib/audit";
 import { resolveActiveTemplateCode } from "@/lib/template-resolver";
+import { buildPrecisionLetterFields } from "@/lib/letter-facts";
 
 function formatClientAddress(c: {
   address?: string | null;
@@ -215,57 +216,38 @@ export async function POST(req: Request) {
           ? "LATE PAYMENT"
           : tplCode;
 
+    const prevDisputeStr = client.lastRoundFinishedAt
+      ? new Date(client.lastRoundFinishedAt).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })
+      : null;
+
     specs.push({
       title: `${prefix} R${round} ${bureauLabel}.pdf`,
       recipientType: "BUREAU",
       recipientName: bInfo.name,
       recipientAddress: bInfo.address,
       bureau,
-      templateUsed: tplCode,
+      templateUsed: resolvedCode,
       itemIds: groupItems.map((i) => i.id),
-      bodyText: renderTemplate(tplBody, {
-        CLIENT_NAME: client.fullName.toUpperCase(),
-        CLIENT_ADDRESS: clientAddr.toUpperCase(),
-        CLIENT_SSN4: client.ssnLast4 || "XXXX",
-        CLIENT_DOB: client.dob || "On file",
-        RECIPIENT_NAME: bInfo.name.toUpperCase(),
-        RECIPIENT_ADDRESS: bInfo.address.toUpperCase(),
-        BUREAU_NAME: bInfo.name.toUpperCase(),
-        BUREAU_ADDRESS: bInfo.address.toUpperCase(),
-        DATE: todayStr,
-        ACCOUNTS_LIST: accountsList,
-        CREDITOR_NAME: groupItems[0]?.creditorName || "Furnisher",
-        ACCOUNT_NUMBER_LAST4: (groupItems[0]?.accountNumber || "XXXX").slice(-4),
-        REPORTED_INFORMATION:
-          [
-            groupItems[0]?.balance ? `Balance: ${groupItems[0].balance}` : "",
-            groupItems[0]?.dofd ? `DOFD: ${groupItems[0].dofd}` : "",
-            groupItems[0]?.dateOpened ? `Opened: ${groupItems[0].dateOpened}` : "",
-          ]
-            .filter(Boolean)
-            .join(" | ") || "As reported on consumer credit file",
-        CORRECT_INFORMATION:
-          groupItems[0]?.instruction || "Accurate, verified account data or deletion if unverifiable",
-        DISPUTE_REASON:
-          groupItems[0]?.reason || "Inaccurate, incomplete, or unverifiable reporting",
-        EVIDENCE_LIST:
-          "Copy of government-issued photo ID, proof of current address, and Social Security verification enclosed.",
-        PREVIOUS_DISPUTE_DATE:
-          client.lastRoundFinishedAt
-            ? new Date(client.lastRoundFinishedAt).toLocaleDateString("en-US", {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })
-            : "Prior dispute on file",
-        PREVIOUS_RESPONSE_DATE: "Per prior bureau notice",
-        PREVIOUS_RESULT: "Verified without addressing specific factual discrepancies",
-        NEW_EVIDENCE: "Supporting identification and account documentation enclosed.",
-        REQUESTED_CORRECTION:
-          groupItems[0]?.instruction || "Correct or delete inaccurate/unverifiable information.",
-        REASON: groupItems[0]?.reason || "Inaccurate / unverifiable reporting",
-        INSTRUCTION: groupItems[0]?.instruction || "Verify with documentation or delete.",
-      }),
+      bodyText: renderTemplate(
+        tplBody,
+        buildPrecisionLetterFields({
+          templateCode: resolvedCode,
+          bureau,
+          groupItems,
+          allClientItems: client.items,
+          clientName: client.fullName,
+          clientAddress: clientAddr,
+          clientSsn4: client.ssnLast4 || "XXXX",
+          clientDob: client.dob || "On file",
+          todayStr,
+          docs: client.documents.map((d) => ({ type: d.type, fileName: d.fileName })),
+          previousDisputeDate: prevDisputeStr,
+        })
+      ),
     });
   }
 
