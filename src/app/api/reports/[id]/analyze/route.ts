@@ -51,13 +51,11 @@ export async function POST(
       useAI,
     });
 
-    await prisma.negativeItem.deleteMany({ where: { reportId: id } });
-    // Deselect older reports' items so generating letters never mixes two different reports!
+    // Clean ALL previous analysis items for this client (or report) before storing the new analysis
     if (report.clientId) {
-      await prisma.negativeItem.updateMany({
-        where: { clientId: report.clientId, reportId: { not: id } },
-        data: { selected: false },
-      });
+      await prisma.negativeItem.deleteMany({ where: { clientId: report.clientId } });
+    } else {
+      await prisma.negativeItem.deleteMany({ where: { reportId: id } });
     }
 
     if (result.items.length > 0) {
