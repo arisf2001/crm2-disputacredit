@@ -338,9 +338,10 @@ Return valid JSON matching this schema:
 Rules:
 1. Create ONE entry per bureau where each negative item appears (so if an account appears on EQ, EX, and TU, emit 3 items with bureau EQUIFAX, EXPERIAN, TRANSUNION — each carrying THAT specific bureau's column values!).
 2. Extract exact per-bureau column values from 3-column tables (TransUnion® | Experian® | Equifax®): Account Number, Date Opened, Closed Date, Date of Last Activity (DLA), Last Payment, Balance Owed, Account Status, Payment Status, and 30/60/90 late counts.
-3. Include Hard Inquiries, Late Payments, Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts.
-4. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account.
-5. In specificReason, cite ONLY real facts and real cross-bureau contradictions present in the report (e.g. different Account #, different DLA, different Closed Date, or missing DOFD). Never fabricate facts and never refer to Metro 2 as a federal law.`;
+3. Include ONLY NEGATIVE / DEROGATORY items: Hard Inquiries, Late Payments, Third-Party Collections, Charge-Offs, Repossessions, Bankruptcies/Public Records, and Closed Derogatory Accounts. NEVER include OPEN accounts in good standing (Payment Status: Current with 30d:0 60d:0 90d:0 late payments) — list those ONLY in openAccountCreditors!
+4. Category distinction: use COLLECTION ONLY for third-party debt collection agencies (e.g. Portfolio Recovery, Midland, LVNV, Convergent). Use CHARGE_OFF or CLOSED_ACCOUNT for original creditors/banks (e.g. JPMCB, Chase, Capital One, Wells Fargo, Comenity, Synchrony, Bank of America).
+5. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account.
+6. In specificReason, cite ONLY real facts and real cross-bureau contradictions for the SAME account number (ignore day-01 month normalization like 04/01/2023 vs 04/13/2023). Never fabricate facts and never refer to Metro 2 as a federal law.`;
 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -425,22 +426,50 @@ Rules:
       : "COLLECTION";
 
     const normCred = normalizeCreditor(creditorName);
+    const statusLow = (raw.statusText || "").toLowerCase();
+
+    // Deterministic guard #1: NEVER include positive open accounts with 0 lates as negative items!
+    const isPositiveOpen =
+      category !== "HARD_INQUIRY" &&
+      category !== "PERSONAL_INFO" &&
+      /\bopen\b/.test(statusLow) &&
+      /\bcurrent\b/.test(statusLow) &&
+      /30d\s*:\s*0\b/.test(statusLow) &&
+      /60d\s*:\s*0\b/.test(statusLow) &&
+      /90d\s*:\s*0\b/.test(statusLow) &&
+      !/charge[\s-]?off|collection|delinquent|past due|derogatory|repossession/.test(statusLow);
+    if (isPositiveOpen) {
+      openSet.add(normCred);
+      continue;
+    }
+
+    // Deterministic guard #2: Original creditor banks are CHARGE_OFF/CLOSED_ACCOUNT, never third-party COLLECTION
+    let finalCategory = category;
+    if (
+      finalCategory === "COLLECTION" &&
+      /\b(jpmcb|chase|wfbna|wells fargo|capital one|comenity|synchrony|citibank|discover|amex|bank of america|mohela|navient|nelnet|dept of ed|dofed)\b/i.test(
+        creditorName
+      )
+    ) {
+      finalCategory = /charge[\s-]?off/i.test(statusLow) ? "CHARGE_OFF" : "CLOSED_ACCOUNT";
+    }
+
     const linkedOpen =
-      category === "HARD_INQUIRY" &&
+      finalCategory === "HARD_INQUIRY" &&
       (Boolean(raw.isLinkedToOpenAccount) ||
         (normCred.length >= 4 &&
           Array.from(openSet).some(
             (o) => o.includes(normCred) || normCred.includes(o)
           )));
 
-    const ri = defaultReasonAndInstruction(category, opts.round);
+    const ri = defaultReasonAndInstruction(finalCategory, opts.round);
     const entry: ExtractedNegativeItem = {
       bureau: bureau as ExtractedNegativeItem["bureau"],
       creditorName,
       creditorAddress: raw.creditorAddress || undefined,
       accountNumber: raw.accountNumber || undefined,
-      category,
-      accountType: raw.accountType || category.replace(/_/g, " "),
+      category: finalCategory,
+      accountType: raw.accountType || finalCategory.replace(/_/g, " "),
       statusText: raw.statusText || undefined,
       balance: raw.balance || undefined,
       dateOpened: raw.dateOpened || undefined,
@@ -451,7 +480,7 @@ Rules:
       nonDisputableReason: linkedOpen
         ? "Indagación vinculada a cuenta abierta (excluida automáticamente; auditable por separado)"
         : undefined,
-      templateType: pickDefaultTemplate(category, opts.round),
+      templateType: pickDefaultTemplate(finalCategory, opts.round),
       reason:
         typeof raw.specificReason === "string" && raw.specificReason.trim()
           ? raw.specificReason.trim()

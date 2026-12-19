@@ -52,6 +52,13 @@ export async function POST(
     });
 
     await prisma.negativeItem.deleteMany({ where: { reportId: id } });
+    // Deselect older reports' items so generating letters never mixes two different reports!
+    if (report.clientId) {
+      await prisma.negativeItem.updateMany({
+        where: { clientId: report.clientId, reportId: { not: id } },
+        data: { selected: false },
+      });
+    }
 
     if (result.items.length > 0) {
       const existingTpls = await prisma.letterTemplate.findMany({ select: { code: true } });
