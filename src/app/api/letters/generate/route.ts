@@ -103,6 +103,7 @@ export async function POST(req: Request) {
     month: "long",
     day: "numeric",
     year: "numeric",
+    timeZone: "America/New_York",
   });
   const clientAddr = formatClientAddress(client);
 

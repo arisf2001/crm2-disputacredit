@@ -719,7 +719,7 @@ const COMPACT_SPECS: CompactTemplateSpec[] = [
     prohibited: ["Never use FDCPA §809 against an original creditor or CRA", "Do not assert Metro 2 as federal law"],
     strategy: "If sold/transferred to collector while still showing balance, demand $0 balance on original creditor tradeline.",
     subject: "FORMAL DISPUTE OF INACCURATE CHARGE-OFF ACCOUNT REPORTING (15 U.S.C. §§ 1681i, 1681c(c))",
-    opening: "I formally dispute the accuracy and completeness of the charge-off tradeline listed below, which contains specific factual discrepancies in its reported status, balance, and/or delinquency dates.",
+    opening: "I formally dispute the accuracy and completeness of the {{CREDITOR_NAME}} tradeline identified below, specifically its reported account dates, delinquency counters, monthly payment history, and charge-off chronology.",
     legalParagraph: "Pursuant to FCRA § 611 (15 U.S.C. § 1681i) and § 605(c) (15 U.S.C. § 1681c(c)), you must conduct a reasonable reinvestigation of every disputed charge-off field—including the verified Date of First Delinquency (DOFD), balance, and transfer status—and promptly modify or delete any inaccurate or unverifiable entry.",
     closingDemand: "Please complete a reasonable reinvestigation and provide written results with an updated report within 30 days.",
   },

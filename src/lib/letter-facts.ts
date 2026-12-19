@@ -480,7 +480,7 @@ export function buildPrecisionLetterFields(opts: {
     }
     if (it.category !== "HARD_INQUIRY") {
       sec1Paragraphs.push(
-        `Any cross-bureau comparison references matching creditor name, masked account number, and opening-date identifiers, and should be confirmed against ${it.creditorName}'s underlying records to verify account identity. I am not asserting that reporting differences alone establish that ${bLabel} is incorrect; I am disputing whether ${bLabel}'s reported fields accurately reflect the underlying account records transmitted by ${it.creditorName}.`
+        `The cross-bureau comparison is based on matching creditor names, masked account numbers, and account-opening dates. I request that ${bLabel} verify the identity of the underlying account and independently investigate the disputed information against the records furnished by ${it.creditorName}. I recognize that differences between consumer reporting agencies do not, by themselves, establish an error. However, the conflicting dates and delinquency totals raise specific questions about the accuracy and completeness of ${bLabel}'s reporting.`
       );
       sec1Paragraphs.push(
         `Please reinvestigate these fields against the furnisher's account records and determine the actual verified account dates and status.`
@@ -510,9 +510,8 @@ export function buildPrecisionLetterFields(opts: {
         [
           "Please specifically investigate:",
           "1. The individual months counted toward the reported 30-day, 60-day, and 90-day delinquency totals.",
-          `2. Identify each month included in the reported 90-day delinquency counter and clarify whether the 90-day counter includes months classified as 90, 120, 150, or 180 days past due. Please reconcile the reported aggregate counters with the actual month-by-month payment history furnished by ${it.creditorName}, including any months coded "U."`,
-          `3. Whether the monthly payment history transmitted by ${it.creditorName} supports each reported delinquency classification.`,
-          "4. How any unrated or \"U\" codes displayed in the consumer report should be interpreted under the report legend and whether those months can be reconciled with the reported aggregate counters.",
+          `2. Identify each month included in the reported 90-day delinquency counter and clarify whether it includes months classified as 90, 120, 150, or 180 days past due. Reconcile the aggregate counters with the month-by-month payment history furnished by ${it.creditorName}.`,
+          "3. Explain the meaning of any \"U\" or unrated codes under the applicable reporting format and determine whether the underlying payment records support the delinquency classifications assigned to those months.",
         ].join("\n"),
         "Please correct any inaccurate delinquency counters or monthly payment-history entries.",
       ].join("\n\n");
@@ -546,7 +545,7 @@ export function buildPrecisionLetterFields(opts: {
         it.dofd
           ? `The ${bLabel} report displays a Date of First Delinquency (DOFD) of ${it.dofd}, whose accuracy requires verification against original delinquency records.`
           : `The ${bLabel} report excerpt does not identify the Date of First Delinquency (DOFD).`,
-        "Pursuant to FCRA § 605(c), 15 U.S.C. § 1681c(c), the applicable reporting period for a delinquent account placed for collection or charged to profit and loss is calculated by reference to the delinquency that immediately preceded that activity, subject to the statutory provisions.",
+        "Pursuant to FCRA § 605(c), 15 U.S.C. § 1681c(c), the applicable reporting period for a delinquent account placed for collection or charged to profit and loss is calculated by reference to the delinquency that immediately preceded that activity, subject to the statutory provisions. A later closure date or last payment date must not be used to artificially restart the statutory reporting period anchored to the DOFD.",
         `I therefore dispute the completeness and accuracy of the account's delinquency chronology and request that ${bLabel} investigate the DOFD furnished for this account and determine whether the applicable reporting period has been calculated correctly.`,
       ].join("\n\n");
       sections.push(`${toRoman(secNum++)}. DATE OF FIRST DELINQUENCY AND REPORTING PERIOD\n\n${sec4Body}`);
