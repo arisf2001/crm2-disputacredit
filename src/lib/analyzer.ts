@@ -367,7 +367,9 @@ Rules:
    - A Closed Date requires verification against original creditor records and other verifiable data (never assert it is automatically false without evidence).
    - A Last Payment Date after a Closed Date is NOT automatically incorrect; frame it as an investigation point to verify what that date represents and whether a payment occurred on that date.
    - Late counters of 30d:0 60d:0 90d:0 do NOT by themselves prove no charge-off occurred (late counters and charge-off history are separate fields).
-   - A non-visible DOFD on a consumer report view is a point of investigation to verify the DOFD on file, NOT proof by itself that the DOFD is wrong.`;
+   - A non-visible DOFD on a consumer report view is a point of investigation to verify the DOFD on file, NOT proof by itself that the DOFD is wrong.
+   - "U" payment-history codes do NOT prove that late payments did not occur; note only that the displayed history does not allow independent reconciliation of the aggregate counters and must be interpreted under the report legend.
+   - Never assume two accounts are identical from a masked account number alone; verify matching creditor name, date opened, and other identifying fields.`;
 
   const modelsToTry = Array.from(new Set([model, "gpt-4o-mini"]));
   let content: string | null = null;

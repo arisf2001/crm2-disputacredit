@@ -64,6 +64,13 @@ function accountsCanMatch(a: string | null, b: string | null): boolean {
   return false;
 }
 
+function openingYearsCompatible(a?: string | null, b?: string | null): boolean {
+  const ma = (a || "").match(/(\d{4})/);
+  const mb = (b || "").match(/(\d{4})/);
+  if (!ma || !mb) return true;
+  return ma[1] === mb[1];
+}
+
 function isSameMonthNormalized(d1: string, d2: string): boolean {
   const m1 = d1.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
   const m2 = d2.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
@@ -96,7 +103,8 @@ function findCrossBureauContradictions(
       other.category !== "HARD_INQUIRY" &&
       (!item.reportId || !other.reportId || item.reportId === other.reportId) &&
       normalizeCreditor(other.creditorName) === norm &&
-      accountsCanMatch(item.accountNumber, other.accountNumber)
+      accountsCanMatch(item.accountNumber, other.accountNumber) &&
+      openingYearsCompatible(item.dateOpened, other.dateOpened)
   );
 
   const byBureau = new Map<string, LetterItemFact>();
@@ -271,7 +279,8 @@ function parseStatusDetails(statusText?: string | null): {
     } else if (!primaryStatus && part.length <= 32) {
       primaryStatus = part;
     } else {
-      remarkBits.push(part);
+      const cleanedRemark = part.replace(/^remarks\s*:\s*/i, "").trim();
+      if (cleanedRemark) remarkBits.push(cleanedRemark);
     }
   }
 
@@ -471,7 +480,7 @@ export function buildPrecisionLetterFields(opts: {
     }
     if (it.category !== "HARD_INQUIRY") {
       sec1Paragraphs.push(
-        `I am not asserting that reporting differences alone establish that ${bLabel} is incorrect. I am disputing whether ${bLabel}'s reported fields accurately reflect the underlying account records transmitted by ${it.creditorName}.`
+        `Any cross-bureau comparison references matching creditor name, masked account number, and opening-date identifiers, and should be confirmed against ${it.creditorName}'s underlying records to verify account identity. I am not asserting that reporting differences alone establish that ${bLabel} is incorrect; I am disputing whether ${bLabel}'s reported fields accurately reflect the underlying account records transmitted by ${it.creditorName}.`
       );
       sec1Paragraphs.push(
         `Please reinvestigate these fields against the furnisher's account records and determine the actual verified account dates and status.`
@@ -501,9 +510,9 @@ export function buildPrecisionLetterFields(opts: {
         [
           "Please specifically investigate:",
           "1. The individual months counted toward the reported 30-day, 60-day, and 90-day delinquency totals.",
-          "2. Whether any reported 90-day delinquencies combine months reported at 120, 150, or 180 days past due.",
+          `2. Identify each month included in the reported 90-day delinquency counter and clarify whether the 90-day counter includes months classified as 90, 120, 150, or 180 days past due. Please reconcile the reported aggregate counters with the actual month-by-month payment history furnished by ${it.creditorName}, including any months coded "U."`,
           `3. Whether the monthly payment history transmitted by ${it.creditorName} supports each reported delinquency classification.`,
-          "4. Whether any unrated, missing, or \"U\" entries accurately represent the payment history furnished for those months.",
+          "4. How any unrated or \"U\" codes displayed in the consumer report should be interpreted under the report legend and whether those months can be reconciled with the reported aggregate counters.",
         ].join("\n"),
         "Please correct any inaccurate delinquency counters or monthly payment-history entries.",
       ].join("\n\n");
@@ -568,7 +577,7 @@ export function buildPrecisionLetterFields(opts: {
       );
     }
     sec6Paragraphs.push(
-      "Please provide the written results of your reinvestigation and an updated copy of my consumer report. If requested, I also reserve my right under FCRA § 611(a)(7) to receive a description of the procedure used to determine the accuracy and completeness of the disputed information."
+      "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension. Please provide the written investigation results and an updated copy of my consumer report. If requested, I also reserve my right under FCRA § 611(a)(7) to receive a description of the procedure used to determine the accuracy and completeness of the disputed information."
     );
     sections.push(`${toRoman(secNum++)}. SPECIFIC REQUESTED ACTION\n\n${sec6Paragraphs.join("\n\n")}`);
 
