@@ -161,7 +161,6 @@ export function ClientDetailView({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [generating, setGenerating] = useState(false);
   const [groupingMode, setGroupingMode] = useState("AUTO");
-  const [useAiEngine, setUseAiEngine] = useState(true);
   const [mailingId, setMailingId] = useState<string | null>(null);
   const [mailingRound, setMailingRound] = useState(false);
   const [finishingRound, setFinishingRound] = useState(false);
@@ -301,7 +300,7 @@ export function ClientDetailView({
       const res = await fetch("/api/letters/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId, groupingMode, useAiEngine }),
+        body: JSON.stringify({ clientId, groupingMode }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -1364,15 +1363,6 @@ export function ClientDetailView({
                   <option value="BY_TYPE">Por tipo de disputa</option>
                   <option value="BY_ROUND">Por ronda</option>
                 </select>
-                <label className="inline-flex items-center gap-1.5 text-xs text-emerald-300 cursor-pointer ml-1">
-                  <input
-                    type="checkbox"
-                    checked={useAiEngine}
-                    onChange={(e) => setUseAiEngine(e.target.checked)}
-                    className="rounded border-slate-500"
-                  />
-                  Motor IA Jurídico (gpt-6.3-astra)
-                </label>
               </div>
             </div>
             <button

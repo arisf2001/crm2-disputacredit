@@ -7,8 +7,11 @@ import { hasPermission } from "@/lib/permissions";
 import { logAudit, createNotification } from "@/lib/audit";
 import { resolveActiveTemplateCode } from "@/lib/template-resolver";
 import { buildPrecisionLetterFields } from "@/lib/letter-facts";
-import { evaluateAndBuildDisputeWithAI, validateDisputeQuality, type DisputeQualityReport } from "@/lib/ai-dispute-engine";
-import { decryptSecretField } from "@/lib/crypto-config";
+import {
+  isPositiveGoodStandingAccount,
+  validateDisputeQuality,
+  type DisputeQualityReport,
+} from "@/lib/ai-dispute-engine";
 
 function formatClientAddress(c: {
   address?: string | null;
@@ -48,7 +51,6 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const clientId = String(body.clientId || "");
   const groupingMode = String(body.groupingMode || "AUTO").toUpperCase();
-  const useAiEngine = Boolean(body.useAiEngine);
   const attachedDocTypes: string[] | null = Array.isArray(body.attachedDocTypes)
     ? body.attachedDocTypes.map((x: unknown) => String(x))
     : null;
@@ -79,12 +81,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const [templates, agencyConfig] = await Promise.all([
-    prisma.letterTemplate.findMany({ where: { isActive: true } }),
-    prisma.agencyConfig.findFirst(),
-  ]);
-  const openaiApiKey = agencyConfig?.openaiApiKey ? decryptSecretField(agencyConfig.openaiApiKey) : null;
-  const openaiModel = agencyConfig?.openaiModel || "gpt-6.3-astra";
+  const templates = await prisma.letterTemplate.findMany({ where: { isActive: true } });
   const priorResponses = (client.responses || []).map((r) => ({
     round: r.round,
     bureau: r.bureau,
@@ -247,18 +244,16 @@ export async function POST(req: Request) {
       : null;
 
     const docList = client.documents.map((d) => ({ type: d.type, fileName: d.fileName }));
-    let finalCode = resolvedCode;
-    let finalBody = "";
-    let qualityReport: DisputeQualityReport | null = null;
+    const disputableGroupItems = groupItems.filter((it) => !isPositiveGoodStandingAccount(it));
+    if (disputableGroupItems.length === 0) continue;
 
-    if (useAiEngine && openaiApiKey) {
-      const aiRes = await evaluateAndBuildDisputeWithAI({
-        apiKey: openaiApiKey,
-        model: openaiModel,
+    const finalCode = resolvedCode;
+    const finalBody = renderTemplate(
+      tplBody,
+      buildPrecisionLetterFields({
+        templateCode: finalCode,
         bureau,
-        targetEntity: "CRA",
-        round,
-        groupItems,
+        groupItems: disputableGroupItems,
         allClientItems: client.items,
         clientName: client.fullName,
         clientAddress: clientAddr,
@@ -266,60 +261,34 @@ export async function POST(req: Request) {
         clientDob: client.dob || "On file",
         todayStr,
         docs: docList,
-        priorResponses,
         previousDisputeDate: prevDisputeStr,
-        availableTemplates: templates,
-        useOpenAI: true,
-      });
-      if (!aiRes.qualityReport.shouldDispute) {
-        continue;
-      }
-      finalCode = aiRes.templateCode || resolvedCode;
-      finalBody = aiRes.bodyText;
-      qualityReport = aiRes.qualityReport;
-    } else {
-      finalBody = renderTemplate(
-        tplBody,
-        buildPrecisionLetterFields({
-          templateCode: resolvedCode,
-          bureau,
-          groupItems,
-          allClientItems: client.items,
-          clientName: client.fullName,
-          clientAddress: clientAddr,
-          clientSsn4: client.ssnLast4 || "XXXX",
-          clientDob: client.dob || "On file",
-          todayStr,
-          docs: docList,
-          previousDisputeDate: prevDisputeStr,
-        })
-      );
-      const qc = validateDisputeQuality({
-        letterText: finalBody,
-        templateCode: resolvedCode,
-        targetEntity: "CRA",
-        round,
-        items: groupItems,
-        docs: docList,
-        priorResponses,
-      });
-      qualityReport = {
-        modelUsed: "DETERMINISTIC_PRECISION_ENGINE",
-        shouldDispute: true,
-        selectedTemplateCode: resolvedCode,
-        targetEntity: "CRA",
-        round,
-        detectedIssues: groupItems.map((g) => `${g.creditorName}: ${g.category}`),
-        applicableLaws: ["FCRA § 611 (15 U.S.C. § 1681i)"],
-        supportingFacts: groupItems.map(
-          (i) => `${i.creditorName} (${i.accountNumber || "N/A"}) on ${bureau}: Status=${i.statusText || "N/A"}, DLA=${i.dla || "N/A"}`
-        ),
-        supportingDocuments: docList.filter((d) => d.type !== "SIGNATURE").map((d) => `${d.type}: ${d.fileName}`),
-        missingInfo: qc.missingInfo,
-        violations: qc.violations,
-        passed: qc.passed,
-      };
-    }
+      })
+    );
+    const qc = validateDisputeQuality({
+      letterText: finalBody,
+      templateCode: finalCode,
+      targetEntity: "CRA",
+      round,
+      items: disputableGroupItems,
+      docs: docList,
+      priorResponses,
+    });
+    const qualityReport: DisputeQualityReport = {
+      modelUsed: "TEMPLATE_DETERMINISTIC_ENGINE",
+      shouldDispute: true,
+      selectedTemplateCode: finalCode,
+      targetEntity: "CRA",
+      round,
+      detectedIssues: disputableGroupItems.map((g) => `${g.creditorName}: ${g.category}`),
+      applicableLaws: ["FCRA § 611 (15 U.S.C. § 1681i)"],
+      supportingFacts: disputableGroupItems.map(
+        (i) => `${i.creditorName} (${i.accountNumber || "N/A"}) on ${bureau}: Status=${i.statusText || "N/A"}, DLA=${i.dla || "N/A"}`
+      ),
+      supportingDocuments: docList.filter((d) => d.type !== "SIGNATURE").map((d) => `${d.type}: ${d.fileName}`),
+      missingInfo: qc.missingInfo,
+      violations: qc.violations,
+      passed: qc.passed,
+    };
 
     specs.push({
       title: `${finalCode === "INQUIRIES_R1" ? "INQUIRIES" : finalCode} R${round} ${bureauLabel}.pdf`,
@@ -328,7 +297,7 @@ export async function POST(req: Request) {
       recipientAddress: bInfo.address,
       bureau,
       templateUsed: finalCode,
-      itemIds: groupItems.map((i) => i.id),
+      itemIds: disputableGroupItems.map((i) => i.id),
       bodyText: finalBody,
       qualityReport,
     });
