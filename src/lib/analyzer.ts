@@ -219,6 +219,24 @@ function deterministicFallbackParse(
 
     const creditor = line.replace(/[^A-Za-z0-9\s/&.-]/g, "").trim().slice(0, 50);
     if (creditor.length < 3) continue;
+    // Skip report metadata / status / positive summary lines
+    if (
+      /^(year of birth|date of birth|equifax|experian|transunion|status|current|balance|past\s*due|account|personal|summary|credit\s*score|report\s*date|name|address|employer|payment\s*history|public\s*records|inquiries)/i.test(
+        creditor
+      )
+    ) {
+      continue;
+    }
+    // Skip clearly positive windows (Current / Paid / Open with PastDue 0 and no charge-off/collection)
+    if (
+      /current\s*\/\s*(paid|open)/i.test(window) &&
+      /past\s*due\s*[:$]?\s*0\b/i.test(window) &&
+      !/charge[\s-]?off|collection|30\s*days?\s*late|60\s*days?\s*late|90\s*days?\s*late|30d\s*:\s*[1-9]|60d\s*:\s*[1-9]|90d\s*:\s*[1-9]/i.test(
+        window
+      )
+    ) {
+      continue;
+    }
 
     const acctM = window.match(/(?:acct|account|#)\s*[:#]?\s*([A-Z0-9*X-]{4,20})/i);
     const balM = window.match(/\$[\d,]+(?:\.\d{2})?/);
@@ -343,16 +361,13 @@ Rules:
 5. For HARD_INQUIRY, set isLinkedToOpenAccount=true if the same creditor is an open account.
 6. In specificReason, cite ONLY real facts and real cross-bureau CONTRADICTIONS for the SAME account number (ignore day-01 month normalization like 04/01/2023 vs 04/13/2023). NEVER cite another bureau that AGREES with the negative mark (never write "while Experian indicates a late payment in the same month" or "both bureaus report..."). If bureaus agree on the late payment, cite a DIFFERENT conflicting field (such as DLA, Closed Date, Balance, or missing DOFD) or state that the specific late notation lacks verifiable payment-record substantiation. Never fabricate facts and never refer to Metro 2 as a federal law.`;
 
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
+  const modelsToTry = Array.from(new Set([model, "gpt-4o-mini"]));
+  let content: string | null = null;
+  for (const m of modelsToTry) {
+    const isReasoning = /^(gpt-6|gpt-5|o1|o3|o4)/i.test(m);
+    const reqBody: Record<string, unknown> = {
+      model: m,
       response_format: { type: "json_object" },
-      temperature: 0.1,
       messages: [
         { role: "system", content: systemPrompt },
         {
@@ -360,19 +375,37 @@ Rules:
           content: `Analyze this 3-bureau credit report text (Round ${opts.round}):\n\n${safeText}`,
         },
       ],
-    }),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    console.error("OpenAI analyze error:", res.status, errText.slice(0, 300));
-    return deterministicFallbackParse(rawText, opts.round);
+    };
+    if (!isReasoning) {
+      reqBody.temperature = 0.1;
+    }
+    try {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(reqBody),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        console.error(`OpenAI analyze error (${m}):`, res.status, errText.slice(0, 300));
+        continue;
+      }
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const c = data.choices?.[0]?.message?.content;
+      if (c) {
+        content = c;
+        break;
+      }
+    } catch (err) {
+      console.error(`OpenAI analyze fetch exception (${m}):`, err);
+    }
   }
 
-  const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = data.choices?.[0]?.message?.content;
   if (!content) {
     return deterministicFallbackParse(rawText, opts.round);
   }
@@ -428,18 +461,28 @@ Rules:
     const normCred = normalizeCreditor(creditorName);
     const statusLow = (raw.statusText || "").toLowerCase();
 
-    // Deterministic guard #1: NEVER include positive open accounts with 0 lates as negative items!
-    const isPositiveOpen =
+    // Deterministic guard #1: NEVER include ANY positive account (Open OR Paid/Closed in good standing with 0 lates and no derogatory status)!
+    const hasAnyLate =
+      /30d\s*:\s*[1-9]|60d\s*:\s*[1-9]|90d\s*:\s*[1-9]|120d\s*:\s*[1-9]/.test(statusLow) ||
+      (/\blate\b/.test(statusLow) &&
+        !/\bnever late\b/.test(statusLow) &&
+        !/late\s*:\s*30d\s*:\s*0\s+60d\s*:\s*0\s+90d\s*:\s*0/.test(statusLow));
+    const hasDerog =
+      /charge[\s-]?off|collection|delinquent|past due|derogatory|repossession|bankruptcy|foreclosure|settled for less|profit and loss|written off/.test(
+        statusLow
+      );
+    const hasCurrentOrPaid =
+      /\bcurrent\b|\bpays as agreed\b|\bpaid as agreed\b|\bnever late\b|\bgood standing\b|\bpaid in full\b/.test(
+        statusLow
+      ) || (/\bpaid\b/.test(statusLow) && !/\bpaid\s+collection\b|\bpaid\s+charge[\s-]?off\b/.test(statusLow));
+    const isPositiveGoodStanding =
       category !== "HARD_INQUIRY" &&
       category !== "PERSONAL_INFO" &&
-      /\bopen\b/.test(statusLow) &&
-      /\bcurrent\b/.test(statusLow) &&
-      /30d\s*:\s*0\b/.test(statusLow) &&
-      /60d\s*:\s*0\b/.test(statusLow) &&
-      /90d\s*:\s*0\b/.test(statusLow) &&
-      !/charge[\s-]?off|collection|delinquent|past due|derogatory|repossession/.test(statusLow);
-    if (isPositiveOpen) {
-      openSet.add(normCred);
+      hasCurrentOrPaid &&
+      !hasAnyLate &&
+      !hasDerog;
+    if (isPositiveGoodStanding) {
+      if (/\bopen\b/.test(statusLow)) openSet.add(normCred);
       continue;
     }
 
@@ -494,7 +537,7 @@ Rules:
     items.push(entry);
   }
 
-  const finalItems = items.length > 0 ? items : detResult.items;
+  const finalItems = items;
   const inconsistencies = detectCrossBureauInconsistencies(finalItems);
   const disputableCount = finalItems.filter((i) => i.isDisputable).length;
   const excludedCount = finalItems.length - disputableCount;

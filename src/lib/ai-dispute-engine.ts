@@ -48,16 +48,24 @@ export function isOriginalCreditorBank(creditorName: string): boolean {
 export function isPositiveGoodStandingAccount(item: ExtendedLetterItemFact): boolean {
   if (item.category === "HARD_INQUIRY" || item.category === "PERSONAL_INFO") return false;
   const st = (item.statusText || "").toLowerCase();
-  const hasOpen = /\bopen\b/.test(st);
-  const hasCurrent = /\bcurrent\b|\bpays as agreed\b|\bpaid as agreed\b/.test(st);
-  const zeroLates =
-    (/30d\s*:\s*0\b/.test(st) && /60d\s*:\s*0\b/.test(st) && /90d\s*:\s*0\b/.test(st)) ||
-    !/30d|60d|90d|late|delinquent|past due/.test(st);
-  const noDerog = !/charge[\s-]?off|collection|delinquent|past due|derogatory|repossession|bankruptcy|settled for less/.test(
-    st
-  );
+  const hasGoodStatus =
+    /\bopen\b/.test(st) ||
+    /\bpaid\b/.test(st) ||
+    /\bclosed\b/.test(st) ||
+    /\bcurrent\b/.test(st) ||
+    /\bpays as agreed\b|\bpaid as agreed\b|\bnever late\b|\bgood standing\b/.test(st);
+  const hasCurrentOrPaid =
+    /\bcurrent\b|\bpays as agreed\b|\bpaid as agreed\b|\bnever late\b|\bgood standing\b|\bpaid in full\b/.test(st) ||
+    (/\bpaid\b/.test(st) && !/\bpaid\s+collection\b|\bpaid\s+charge[\s-]?off\b/.test(st));
+  const hasAnyLate =
+    /30d\s*:\s*[1-9]|60d\s*:\s*[1-9]|90d\s*:\s*[1-9]|120d\s*:\s*[1-9]/.test(st) ||
+    (/\blate\b/.test(st) && !/\bnever late\b/.test(st) && !/late\s*:\s*30d\s*:\s*0\s+60d\s*:\s*0\s+90d\s*:\s*0/.test(st));
+  const noDerog =
+    !/charge[\s-]?off|collection|delinquent|past due|derogatory|repossession|bankruptcy|foreclosure|settled for less|profit and loss|written off/.test(
+      st
+    );
   const zeroPastDue = !item.pastDue || /^\$?0(\.00)?$/.test(item.pastDue.trim());
-  return hasOpen && hasCurrent && zeroLates && noDerog && zeroPastDue;
+  return hasGoodStatus && hasCurrentOrPaid && !hasAnyLate && noDerog && zeroPastDue;
 }
 
 /**
