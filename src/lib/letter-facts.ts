@@ -567,7 +567,7 @@ export function buildPrecisionLetterFields(opts: {
         it.dofd
           ? `The ${bLabel} report displays a Date of First Delinquency (DOFD) of ${it.dofd}, whose accuracy requires verification against original delinquency records.`
           : `The ${bLabel} report excerpt does not identify the Date of First Delinquency (DOFD).`,
-        "Pursuant to FCRA § 605(c), 15 U.S.C. § 1681c(c), the applicable reporting period for a delinquent account placed for collection or charged to profit and loss is calculated by reference to the delinquency that immediately preceded that activity, subject to the statutory provisions. A later closure date or last payment date must not be used to artificially restart the statutory reporting period anchored to the DOFD.",
+        "The applicable reporting period must be calculated using the date of commencement of the delinquency that immediately preceded the collection or charge-off, as provided by FCRA § 605(c). A subsequent payment or account closure does not, by itself, establish a new Date of First Delinquency.",
         `I therefore dispute the completeness and accuracy of the account's delinquency chronology and request that ${bLabel} investigate the DOFD furnished for this account and determine whether the applicable reporting period has been calculated correctly.`,
       ].join("\n\n");
       sections.push(`${toRoman(secNum++)}. DATE OF FIRST DELINQUENCY AND REPORTING PERIOD\n\n${sec4Body}`);
@@ -598,7 +598,7 @@ export function buildPrecisionLetterFields(opts: {
       );
     }
     sec6Paragraphs.push(
-      "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension. Please provide the written investigation results and an updated copy of my consumer report. If requested, I also reserve my right under FCRA § 611(a)(7) to receive a description of the procedure used to determine the accuracy and completeness of the disputed information."
+      "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension. Please provide the written investigation results and an updated copy of my consumer report. Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information, including the business name, address, and telephone number of any furnisher contacted, if reasonably available."
     );
     sections.push(`${toRoman(secNum++)}. SPECIFIC REQUESTED ACTION\n\n${sec6Paragraphs.join("\n\n")}`);
 
