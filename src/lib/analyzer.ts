@@ -369,7 +369,8 @@ Rules:
    - Late counters of 30d:0 60d:0 90d:0 do NOT by themselves prove no charge-off occurred (late counters and charge-off history are separate fields).
    - A non-visible DOFD on a consumer report view is a point of investigation to verify the DOFD on file, NOT proof by itself that the DOFD is wrong.
    - "U" payment-history codes do NOT prove that late payments did not occur; note only that the displayed history does not allow independent reconciliation of the aggregate counters and must be interpreted under the report legend.
-   - Never assume two accounts are identical from a masked account number alone; verify matching creditor name, date opened, and other identifying fields.`;
+   - Never assume two accounts are identical from a masked account number alone; verify matching creditor name, date opened, and other identifying fields.
+- Never attribute settlement remarks or any other remark/comment to another bureau unless that exact bureau's column in the report actually contains that remark.`;
 
   const modelsToTry = Array.from(new Set([model, "gpt-4o-mini"]));
   let content: string | null = null;

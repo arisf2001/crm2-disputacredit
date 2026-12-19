@@ -412,8 +412,30 @@ export function buildPrecisionLetterFields(opts: {
   for (const it of groupItems) {
     const acctRef = `${it.creditorName}${it.accountNumber ? ` (Account #${it.accountNumber})` : ""}`;
     const parsed = parseStatusDetails(it.statusText);
-    const customReason =
+    let customReason =
       !isGenericBoilerplate(it.reason) && it.reason ? it.reason.trim() : null;
+    if (customReason && /settlement/i.test(customReason)) {
+      const peerBureaus = ["EXPERIAN", "EQUIFAX", "TRANSUNION"].filter((b) => b !== it.bureau);
+      for (const pb of peerBureaus) {
+        const pbName = bureauDisplayName(pb);
+        if (!new RegExp(pbName, "i").test(customReason)) continue;
+        const peerMatch = allClientItems.find(
+          (other) =>
+            other.bureau === pb &&
+            normalizeCreditor(other.creditorName) === normalizeCreditor(it.creditorName) &&
+            accountsCanMatch(it.accountNumber, other.accountNumber) &&
+            openingYearsCompatible(it.dateOpened, other.dateOpened)
+        );
+        if (!peerMatch || !/settle/i.test(peerMatch.statusText || "")) {
+          customReason = customReason
+            .replace(/,?\s*and\s+settlement\s+(?:information|remarks|status)/gi, "")
+            .replace(/,?\s*settlement\s+(?:information|remarks|status)\s+and\s+/gi, ", ")
+            .replace(/,\s+opening\s+date\s+but/gi, " and opening date, but")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+        }
+      }
+    }
     const customInstr =
       !isGenericBoilerplate(it.instruction) && it.instruction
         ? it.instruction.trim()
