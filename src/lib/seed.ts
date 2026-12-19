@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import { hashPassword } from "./auth";
 import { MASTER_ENGLISH_TEMPLATES } from "./master-templates";
+import { PRO_DISPUTE_LIBRARY } from "./pro-dispute-library";
 
 const DEFAULT_TEMPLATES = [
   {
@@ -253,6 +254,8 @@ export async function ensureSeeded() {
           },
         });
       }
+
+      await syncProDisputeLibrary();
     }
 
     const contractCount = await prisma.contractTemplate.count();
@@ -270,4 +273,58 @@ export async function ensureSeeded() {
   } catch (err) {
     console.error("ensureSeeded error:", err);
   }
+}
+
+export async function syncProDisputeLibrary(): Promise<{ synced: number }> {
+  let synced = 0;
+  for (const p of PRO_DISPUTE_LIBRARY) {
+    await prisma.letterTemplate.upsert({
+      where: { code: p.template_id },
+      update: {
+        name: p.template_name,
+        round: p.dispute_round,
+        category: p.dispute_category,
+        subcategory: p.dispute_subcategory,
+        targetEntity: p.target_entity,
+        applicableLawsJson: JSON.stringify(p.applicable_laws),
+        factualConditionsJson: JSON.stringify(p.factual_conditions),
+        requiredFieldsJson: JSON.stringify(p.required_fields),
+        optionalFieldsJson: JSON.stringify(p.optional_fields),
+        argumentBlocksJson: JSON.stringify(p.argument_blocks),
+        evidenceReqsJson: JSON.stringify(p.evidence_requirements),
+        requestedActionsJson: JSON.stringify(p.requested_actions),
+        prohibitedClaimsJson: JSON.stringify(p.prohibited_claims),
+        responseStrategy: p.response_strategy,
+        language: p.language,
+        version: p.version,
+        isActive: p.active_status,
+        bodyText: p.bodyText,
+      },
+      create: {
+        code: p.template_id,
+        name: p.template_name,
+        round: p.dispute_round,
+        category: p.dispute_category,
+        subcategory: p.dispute_subcategory,
+        targetEntity: p.target_entity,
+        applicableLawsJson: JSON.stringify(p.applicable_laws),
+        factualConditionsJson: JSON.stringify(p.factual_conditions),
+        requiredFieldsJson: JSON.stringify(p.required_fields),
+        optionalFieldsJson: JSON.stringify(p.optional_fields),
+        argumentBlocksJson: JSON.stringify(p.argument_blocks),
+        evidenceReqsJson: JSON.stringify(p.evidence_requirements),
+        requestedActionsJson: JSON.stringify(p.requested_actions),
+        prohibitedClaimsJson: JSON.stringify(p.prohibited_claims),
+        responseStrategy: p.response_strategy,
+        language: p.language,
+        version: p.version,
+        isActive: p.active_status,
+        isNative: true,
+        fileName: `${p.template_id}.pdf`,
+        bodyText: p.bodyText,
+      },
+    });
+    synced++;
+  }
+  return { synced };
 }

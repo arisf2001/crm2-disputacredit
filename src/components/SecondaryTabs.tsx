@@ -874,6 +874,10 @@ export function TemplatesTab({
   isAdmin?: boolean;
   onToast: (msg: string) => void;
 }) {
+  const [proCatFilter, setProCatFilter] = useState("ALL");
+  const [proTargetFilter, setProTargetFilter] = useState("ALL");
+  const [syncingPro, setSyncingPro] = useState(false);
+
   const [letterTemplates, setLetterTemplates] = useState<
     Array<{
       id: string;
@@ -881,6 +885,9 @@ export function TemplatesTab({
       code: string;
       round: number;
       category: string;
+      subcategory?: string | null;
+      targetEntity?: string | null;
+      applicableLawsJson?: string | null;
       isNative: boolean;
       fileName: string | null;
       bodyText: string;
@@ -1010,9 +1017,17 @@ export function TemplatesTab({
         )}
       </div>
 
-      {/* Letter templates separated into Standard/Custom + Master English R1 (P01-P15) + Master English R2 (S01-S06) */}
+      {/* Letter templates separated into Standard/Custom + Pro Legal Library (58) + Master English R1/R2 */}
       {(() => {
-        const standardTpls = letterTemplates.filter((t) => !t.code.startsWith("MASTER_"));
+        const standardTpls = letterTemplates.filter(
+          (t) => !t.code.startsWith("MASTER_") && !t.code.startsWith("PRO_")
+        );
+        const proTpls = letterTemplates.filter((t) => t.code.startsWith("PRO_"));
+        const filteredPro = proTpls.filter((t) => {
+          if (proCatFilter !== "ALL" && t.category !== proCatFilter) return false;
+          if (proTargetFilter !== "ALL" && (t.targetEntity || "CRA") !== proTargetFilter) return false;
+          return true;
+        });
         const masterR1 = letterTemplates.filter((t) => t.code.startsWith("MASTER_P"));
         const masterR2 = letterTemplates.filter((t) => t.code.startsWith("MASTER_S"));
         const renderRow = (tpl: (typeof letterTemplates)[number], badge: string) => (
@@ -1021,15 +1036,20 @@ export function TemplatesTab({
             className="py-3.5 flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-lg bg-[#0F1B3D] text-white text-xs font-bold flex items-center justify-center">
-                {tpl.code.startsWith("MASTER_") ? tpl.code.replace("MASTER_", "") : `R${tpl.round}`}
+              <span className="w-10 h-9 rounded-lg bg-[#0F1B3D] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                {tpl.code.startsWith("MASTER_")
+                  ? tpl.code.replace("MASTER_", "")
+                  : tpl.code.startsWith("PRO_")
+                    ? tpl.code.replace("PRO_", "").slice(0, 6)
+                    : `R${tpl.round}`}
               </span>
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white">
                   {tpl.name}
                 </div>
                 <div className="text-xs text-slate-500">
-                  {tpl.fileName || `${tpl.code}.pdf`} · {tpl.category}
+                  {tpl.fileName || `${tpl.code}.pdf`} · {tpl.subcategory || tpl.category}
+                  {tpl.targetEntity ? ` · Destino: ${tpl.targetEntity}` : ""}
                 </div>
               </div>
             </div>
@@ -1079,6 +1099,92 @@ export function TemplatesTab({
 
         return (
           <div className="space-y-5">
+            {/* Biblioteca Profesional Jurídica (58 plantillas — Categorías A–F + Rondas 1–3 + Furnisher + Debt Collector + Escalación) */}
+            <div className="crm-card p-6 space-y-3 border-l-4 border-l-emerald-600">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    Biblioteca Profesional Jurídica EE.UU. ({proTpls.length} plantillas activas)
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Categorías A–F, Rondas 1–3, Furnisher directo (Reg V), Debt Collector (FDCPA §809) y Escalación CFPB
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    className="crm-input text-xs py-1.5 w-auto"
+                    value={proCatFilter}
+                    onChange={(e) => setProCatFilter(e.target.value)}
+                  >
+                    <option value="ALL">Todas las categorías</option>
+                    <option value="A_IDENTITY_OWNERSHIP">A. Identidad y titularidad</option>
+                    <option value="B_PAYMENT_HISTORY">B. Historial de pagos</option>
+                    <option value="C_BALANCES_STATUSES">C. Balances y estados</option>
+                    <option value="D_DATES_OBSOLESCENCE">D. Fechas y antigüedad</option>
+                    <option value="E_COLLECTIONS">E. Collections</option>
+                    <option value="F_SPECIAL_CASES">F. Casos especiales</option>
+                    <option value="G_ROUND2_FOLLOWUP">Ronda 2 — Seguimiento</option>
+                    <option value="H_ROUND3_ESCALATION">Ronda 3 y Escalación</option>
+                    <option value="I_DIRECT_FURNISHER">Furnisher directo (Reg V)</option>
+                    <option value="J_DEBT_COLLECTOR">Debt Collector (FDCPA)</option>
+                  </select>
+                  <select
+                    className="crm-input text-xs py-1.5 w-auto"
+                    value={proTargetFilter}
+                    onChange={(e) => setProTargetFilter(e.target.value)}
+                  >
+                    <option value="ALL">Todos los destinos</option>
+                    <option value="CRA">Burós (CRA)</option>
+                    <option value="FURNISHER">Furnisher / Banco</option>
+                    <option value="DEBT_COLLECTOR">Debt Collector</option>
+                    <option value="REGULATOR">Regulador (CFPB)</option>
+                  </select>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      disabled={syncingPro}
+                      onClick={async () => {
+                        setSyncingPro(true);
+                        try {
+                          const res = await fetch("/api/templates", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "SYNC_PRO_LIBRARY" }),
+                          });
+                          const d = await res.json();
+                          if (res.ok) {
+                            onToast(`Biblioteca Profesional sincronizada (${d.synced} plantillas)`);
+                            load();
+                          } else {
+                            onToast(d.error || "Error al sincronizar");
+                          }
+                        } finally {
+                          setSyncingPro(false);
+                        }
+                      }}
+                      className="crm-btn-primary text-xs py-1.5"
+                    >
+                      {syncingPro ? "Sincronizando..." : "Cargar / Sincronizar 58 plantillas"}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {filteredPro.length > 0 ? (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[420px] overflow-y-auto pr-1">
+                  {filteredPro.map((tpl) =>
+                    renderRow(
+                      tpl,
+                      `${tpl.targetEntity || "CRA"} · ${tpl.round > 0 ? `R${tpl.round}` : "Directa"}`
+                    )
+                  )}
+                </div>
+              ) : (
+                <div className="text-xs text-slate-400 py-3">
+                  No hay plantillas profesionales para este filtro. {isAdmin ? 'Usa "Cargar / Sincronizar 58 plantillas" para cargarlas.' : ""}
+                </div>
+              )}
+            </div>
+
             <div className="crm-card p-6 space-y-2">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Plantillas estándar y propias ({standardTpls.length})
@@ -1375,11 +1481,17 @@ export function ConnectionTab({ onToast }: { onToast: (msg: string) => void }) {
                 <span className="text-emerald-600">· Clave conectada</span>
               ) : null}
             </label>
-            <input
+            <select
               className="crm-input"
-              value={String(cfg.openaiModel || "gpt-4o-mini")}
+              value={String(cfg.openaiModel || "gpt-6.3-astra")}
               onChange={(e) => setCfg({ ...cfg, openaiModel: e.target.value })}
-            />
+            >
+              <option value="gpt-6.3-astra">gpt-6.3-astra (Recomendado — Razonamiento Jurídico Alto)</option>
+              <option value="gpt-5.4">gpt-5.4</option>
+              <option value="gpt-4.1">gpt-4.1</option>
+              <option value="gpt-4o">gpt-4o</option>
+              <option value="gpt-4o-mini">gpt-4o-mini</option>
+            </select>
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">

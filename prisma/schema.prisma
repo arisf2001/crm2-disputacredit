@@ -176,10 +176,15 @@ model NegativeItem {
   accountType         String?
   statusText          String?
   balance             String?
+  pastDue             String?
   dateOpened          String?
+  dateClosed          String?
   dofd                String?
   dla                 String?
   lastPaymentDate     String?
+  lastReported        String?
+  lastVerified        String?
+  targetEntity        String    @default("CRA") // CRA | FURNISHER | DEBT_COLLECTOR | REGULATOR
   isDisputable        Boolean   @default(true)
   nonDisputableReason String?
   selected            Boolean   @default(true)
@@ -218,6 +223,7 @@ model DisputeLetter {
   includesDocs     Boolean   @default(true)
   attachedDocTypes String?   @db.Text
   groupingMode     String    @default("BY_BUREAU")
+  qualityReportJson String?  @db.LongText
   approvalStatus   String    @default("DRAFT") // DRAFT | APPROVED | REJECTED
   approvedById     String?
   approvedAt       DateTime?
@@ -311,17 +317,31 @@ model Installment {
 }
 
 model LetterTemplate {
-  id        String   @id @default(cuid())
-  name      String
-  code      String   @unique
-  round     Int      @default(1)
-  category  String
-  isNative  Boolean  @default(true)
-  fileName  String?
-  filePath  String?
-  bodyText  String   @db.LongText
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  name                  String
+  code                  String   @unique
+  round                 Int      @default(1)
+  category              String
+  subcategory           String?
+  targetEntity          String   @default("CRA") // CRA | FURNISHER | DEBT_COLLECTOR | REGULATOR
+  applicableLawsJson    String?  @db.Text
+  factualConditionsJson String?  @db.Text
+  requiredFieldsJson    String?  @db.Text
+  optionalFieldsJson    String?  @db.Text
+  argumentBlocksJson    String?  @db.LongText
+  evidenceReqsJson      String?  @db.Text
+  requestedActionsJson  String?  @db.Text
+  prohibitedClaimsJson  String?  @db.Text
+  responseStrategy      String?  @db.Text
+  language              String   @default("en-US")
+  version               String   @default("v1.0")
+  isActive              Boolean  @default(true)
+  isNative              Boolean  @default(true)
+  fileName              String?
+  filePath              String?
+  bodyText              String   @db.LongText
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model ContractTemplate {

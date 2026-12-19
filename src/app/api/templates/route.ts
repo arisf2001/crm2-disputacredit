@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveUploadedFile, deleteStoredFile } from "@/lib/storage";
-import { ensureSeeded } from "@/lib/seed";
+import { ensureSeeded, syncProDisputeLibrary } from "@/lib/seed";
 import { normalizeRole } from "@/lib/permissions";
 import { logAudit } from "@/lib/audit";
 
@@ -64,6 +64,24 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json().catch(() => ({}));
+  if (body.action === "SYNC_PRO_LIBRARY") {
+    if (normalizeRole(auth.employee.role) !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Solo el administrador puede sincronizar la biblioteca profesional." },
+        { status: 403 }
+      );
+    }
+    const res = await syncProDisputeLibrary();
+    await logAudit({
+      actorId: auth.employee.id,
+      actorName: auth.employee.name,
+      action: "PRO_TEMPLATE_LIBRARY_SYNCED",
+      entityType: "LETTER_TEMPLATE",
+      summary: `Biblioteca Profesional sincronizada (${res.synced} plantillas jurídicas).`,
+    });
+    return NextResponse.json({ ok: true, synced: res.synced });
+  }
+
   if (body.kind === "CONTRACT") {
     const contract = await prisma.contractTemplate.create({
       data: {

@@ -7,6 +7,8 @@ import { hasPermission } from "@/lib/permissions";
 import { logAudit, createNotification } from "@/lib/audit";
 import { resolveActiveTemplateCode } from "@/lib/template-resolver";
 import { buildPrecisionLetterFields } from "@/lib/letter-facts";
+import { evaluateAndBuildDisputeWithAI, validateDisputeQuality, type DisputeQualityReport } from "@/lib/ai-dispute-engine";
+import { decryptSecretField } from "@/lib/crypto-config";
 
 function formatClientAddress(c: {
   address?: string | null;
@@ -46,6 +48,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const clientId = String(body.clientId || "");
   const groupingMode = String(body.groupingMode || "AUTO").toUpperCase();
+  const useAiEngine = Boolean(body.useAiEngine);
   const attachedDocTypes: string[] | null = Array.isArray(body.attachedDocTypes)
     ? body.attachedDocTypes.map((x: unknown) => String(x))
     : null;
@@ -62,6 +65,7 @@ export async function POST(req: Request) {
         orderBy: { createdAt: "asc" },
       },
       reports: { orderBy: { createdAt: "desc" }, take: 1 },
+      responses: { orderBy: { receivedAt: "desc" }, take: 20 },
     },
   });
 
@@ -75,7 +79,19 @@ export async function POST(req: Request) {
     );
   }
 
-  const templates = await prisma.letterTemplate.findMany();
+  const [templates, agencyConfig] = await Promise.all([
+    prisma.letterTemplate.findMany({ where: { isActive: true } }),
+    prisma.agencyConfig.findFirst(),
+  ]);
+  const openaiApiKey = agencyConfig?.openaiApiKey ? decryptSecretField(agencyConfig.openaiApiKey) : null;
+  const openaiModel = agencyConfig?.openaiModel || "gpt-6.3-astra";
+  const priorResponses = (client.responses || []).map((r) => ({
+    round: r.round,
+    bureau: r.bureau,
+    outcome: r.outcome,
+    notes: r.notes,
+    receivedAt: r.receivedAt.toISOString(),
+  }));
   if (templates.length === 0) {
     return NextResponse.json(
       { error: "No hay plantillas activas en la biblioteca. Agrega al menos una plantilla." },
@@ -111,6 +127,7 @@ export async function POST(req: Request) {
     templateUsed: string;
     itemIds: string[];
     bodyText: string;
+    qualityReport?: DisputeQualityReport | null;
   }> = [];
 
   // 1. Update Letters ONLY if UPDATE_LETTER template still exists in library
@@ -177,6 +194,11 @@ export async function POST(req: Request) {
       bureauGroups.set(key, [...(bureauGroups.get(key) || []), effectiveItem]);
     } else if (
       activeTpl.startsWith("MASTER_") ||
+      (activeTpl.startsWith("PRO_") &&
+        !activeTpl.startsWith("PRO_FURN_") &&
+        !activeTpl.startsWith("PRO_DC_") &&
+        activeTpl !== "PRO_E07_DC" &&
+        activeTpl !== "PRO_F06_FURN") ||
       effectiveItem.category === "HARD_INQUIRY" ||
       effectiveItem.category === "LATE_PAYMENT" ||
       effectiveItem.category === "PERSONAL_INFO"
@@ -224,15 +246,39 @@ export async function POST(req: Request) {
         })
       : null;
 
-    specs.push({
-      title: `${prefix} R${round} ${bureauLabel}.pdf`,
-      recipientType: "BUREAU",
-      recipientName: bInfo.name,
-      recipientAddress: bInfo.address,
-      bureau,
-      templateUsed: resolvedCode,
-      itemIds: groupItems.map((i) => i.id),
-      bodyText: renderTemplate(
+    const docList = client.documents.map((d) => ({ type: d.type, fileName: d.fileName }));
+    let finalCode = resolvedCode;
+    let finalBody = "";
+    let qualityReport: DisputeQualityReport | null = null;
+
+    if (useAiEngine && openaiApiKey) {
+      const aiRes = await evaluateAndBuildDisputeWithAI({
+        apiKey: openaiApiKey,
+        model: openaiModel,
+        bureau,
+        targetEntity: "CRA",
+        round,
+        groupItems,
+        allClientItems: client.items,
+        clientName: client.fullName,
+        clientAddress: clientAddr,
+        clientSsn4: client.ssnLast4 || "XXXX",
+        clientDob: client.dob || "On file",
+        todayStr,
+        docs: docList,
+        priorResponses,
+        previousDisputeDate: prevDisputeStr,
+        availableTemplates: templates,
+        useOpenAI: true,
+      });
+      if (!aiRes.qualityReport.shouldDispute) {
+        continue;
+      }
+      finalCode = aiRes.templateCode || resolvedCode;
+      finalBody = aiRes.bodyText;
+      qualityReport = aiRes.qualityReport;
+    } else {
+      finalBody = renderTemplate(
         tplBody,
         buildPrecisionLetterFields({
           templateCode: resolvedCode,
@@ -244,10 +290,47 @@ export async function POST(req: Request) {
           clientSsn4: client.ssnLast4 || "XXXX",
           clientDob: client.dob || "On file",
           todayStr,
-          docs: client.documents.map((d) => ({ type: d.type, fileName: d.fileName })),
+          docs: docList,
           previousDisputeDate: prevDisputeStr,
         })
-      ),
+      );
+      const qc = validateDisputeQuality({
+        letterText: finalBody,
+        templateCode: resolvedCode,
+        targetEntity: "CRA",
+        round,
+        items: groupItems,
+        docs: docList,
+        priorResponses,
+      });
+      qualityReport = {
+        modelUsed: "DETERMINISTIC_PRECISION_ENGINE",
+        shouldDispute: true,
+        selectedTemplateCode: resolvedCode,
+        targetEntity: "CRA",
+        round,
+        detectedIssues: groupItems.map((g) => `${g.creditorName}: ${g.category}`),
+        applicableLaws: ["FCRA § 611 (15 U.S.C. § 1681i)"],
+        supportingFacts: groupItems.map(
+          (i) => `${i.creditorName} (${i.accountNumber || "N/A"}) on ${bureau}: Status=${i.statusText || "N/A"}, DLA=${i.dla || "N/A"}`
+        ),
+        supportingDocuments: docList.filter((d) => d.type !== "SIGNATURE").map((d) => `${d.type}: ${d.fileName}`),
+        missingInfo: qc.missingInfo,
+        violations: qc.violations,
+        passed: qc.passed,
+      };
+    }
+
+    specs.push({
+      title: `${finalCode === "INQUIRIES_R1" ? "INQUIRIES" : finalCode} R${round} ${bureauLabel}.pdf`,
+      recipientType: "BUREAU",
+      recipientName: bInfo.name,
+      recipientAddress: bInfo.address,
+      bureau,
+      templateUsed: finalCode,
+      itemIds: groupItems.map((i) => i.id),
+      bodyText: finalBody,
+      qualityReport,
     });
   }
 
@@ -326,6 +409,7 @@ export async function POST(req: Request) {
         includesDocs: docs.length > 0,
         attachedDocTypes: attachedDocTypes ? JSON.stringify(attachedDocTypes) : null,
         groupingMode,
+        qualityReportJson: spec.qualityReport ? JSON.stringify(spec.qualityReport) : null,
         approvalStatus: "DRAFT",
       },
     });
