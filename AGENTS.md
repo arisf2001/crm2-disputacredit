@@ -29,6 +29,7 @@ PYTHONPATH=crm3 python3 -m dispute_engine --port 8010
 - `src/lib/letter-facts.ts`: deterministic six-section letter fact builder.
 - `src/lib/dispute-engine.ts`: pure planner that routes items to CRA, FURNISHER, DEBT_COLLECTOR or REGULATOR, groups them, renders letters and runs QC.
 - `src/lib/dispute-engine-runner.ts`: Prisma persistence (draft letters, tasks, audit, notification).
+- `src/lib/dispute-process.ts`: shared dispute-area gate (`ADD_REPORT`, `ANALYZE_REPORT`, `ANALYZING`, `NO_DISPUTABLE_ITEMS`, `READY_FOR_LETTERS`); mirrors `crm3/dispute_engine/process.py`.
 - `src/app/api/disputes/engine/route.ts`: `POST /api/disputes/engine` with `mode: "PLAN" | "CREATE"`.
 - `crm3/dispute_engine/process.py`: dispute workflow state (`ADD_REPORT`, `ANALYZE_REPORT`, `ANALYZING`, `NO_DISPUTABLE_ITEMS`, `READY_FOR_LETTERS`) used by the client dispute area; exposed as `POST /process`.
 - `src/components/ClientDetailView.tsx`: “Motor de disputa” preview modal and draft creation, plus the “Ruta de disputa” gate (add report, analyze, or generate letters).

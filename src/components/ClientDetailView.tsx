@@ -23,6 +23,7 @@ import {
   businessDaysRemaining,
   formatShortDate,
 } from "@/lib/format";
+import { disputeProcessState } from "@/lib/dispute-process";
 import { DocumentViewerModal, type ViewerItem } from "./DocumentViewerModal";
 import {
   ClientResponsesAndAudit,
@@ -548,7 +549,10 @@ export function ClientDetailView({
   }));
 
   const latestReport = client.reports[0];
-  const analyzedReports = client.reports.filter((r) => r.status === "ANALYZED");
+  const processState = disputeProcessState({
+    reports: client.reports,
+    items: client.items,
+  });
   const latestReportBusy = Boolean(
     latestReport &&
       (analyzingId === latestReport.id || latestReport.status === "ANALYZING")
@@ -623,12 +627,12 @@ export function ClientDetailView({
             {
               title: "Análisis",
               sub:
-                analyzedReports.length > 0
-                  ? `${disputableItems.length} disputables`
+                processState.analyzedReports > 0
+                  ? `${processState.disputableItems} disputables`
                   : client.items.length > 0
-                    ? `${disputableItems.length} disputables`
+                    ? `${processState.disputableItems} disputables`
                     : "Pendiente",
-              done: analyzedReports.length > 0,
+              done: processState.analyzedReports > 0,
             },
             {
               title: "Disputa",
@@ -725,26 +729,21 @@ export function ClientDetailView({
               Ruta de disputa
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {client.reports.length === 0
+              {processState.stage === "ADD_REPORT"
                 ? "1. Agrega el reporte del cliente"
-                : analyzedReports.length === 0
+                : processState.stage === "ANALYZE_REPORT" ||
+                    processState.stage === "ANALYZING"
                   ? "2. Analiza el reporte importado"
-                  : disputableItems.length === 0
+                  : processState.stage === "NO_DISPUTABLE_ITEMS"
                     ? "3. Sin partidas disputables"
                     : "3. Revisa las partidas y genera las cartas"}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {client.reports.length === 0
-                ? "Sin reporte no se pueden identificar partidas, fundamentos ni destinatarios. Importa el PDF o HTML del buró para comenzar."
-                : analyzedReports.length === 0
-                  ? "El reporte está cargado pero aún no se ha analizado. Ejecuta el análisis para extraer las partidas disputables."
-                  : disputableItems.length === 0
-                    ? "El reporte fue analizado, pero no se encontraron partidas disputables. Revisa el expediente o importa un reporte más reciente."
-                    : `${disputableItems.length} partida(s) disputable(s) en ${analyzedReports.length} reporte(s) analizado(s). El motor selecciona plantilla, destinatario y fundamentos por ronda.`}
+              {processState.message}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {client.reports.length === 0 ? (
+            {processState.stage === "ADD_REPORT" ? (
               <button
                 type="button"
                 onClick={scrollToReportPlatforms}
@@ -753,7 +752,8 @@ export function ClientDetailView({
                 <Upload className="w-3.5 h-3.5" />
                 Agregar reporte
               </button>
-            ) : analyzedReports.length === 0 ? (
+            ) : processState.stage === "ANALYZE_REPORT" ||
+              processState.stage === "ANALYZING" ? (
               <>
                 <button
                   type="button"
@@ -777,7 +777,7 @@ export function ClientDetailView({
                   Agregar otro
                 </button>
               </>
-            ) : disputableItems.length === 0 ? (
+            ) : processState.stage === "NO_DISPUTABLE_ITEMS" ? (
               <button
                 type="button"
                 onClick={scrollToReportPlatforms}
@@ -825,21 +825,21 @@ export function ClientDetailView({
           </span>
           <span
             className={`px-2 py-0.5 rounded-full font-semibold ${
-              analyzedReports.length > 0
+              processState.analyzedReports > 0
                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
                 : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
             }`}
           >
-            Análisis: {analyzedReports.length > 0 ? "completado" : "pendiente"}
+            Análisis: {processState.analyzedReports > 0 ? "completado" : "pendiente"}
           </span>
           <span
             className={`px-2 py-0.5 rounded-full font-semibold ${
-              disputableItems.length > 0
+              processState.disputableItems > 0
                 ? "bg-blue-50 text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-300"
                 : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
             }`}
           >
-            Partidas: {disputableItems.length}
+            Partidas: {processState.disputableItems}
           </span>
         </div>
       </div>

@@ -7,6 +7,7 @@ import {
   type DisputeEngineItem,
   type DisputeEngineTemplate,
 } from "../src/lib/dispute-engine";
+import { disputeProcessState } from "../src/lib/dispute-process";
 
 const templates: DisputeEngineTemplate[] = PRO_DISPUTE_LIBRARY.map((t) => ({
   code: t.template_id,
@@ -357,6 +358,52 @@ runTest("18. Reclamos al regulador se separan por buró", () => {
     ["i1", "i2"]
   );
   assert.ok(regulators.every((l) => l.itemIds.length === 1));
+});
+
+runTest("19. Sin reporte, el área de disputa pide agregarlo", () => {
+  const state = disputeProcessState({ reports: [], items: [] });
+  assert.equal(state.stage, "ADD_REPORT");
+  assert.equal(state.nextAction, "add_report");
+  assert.equal(state.hasReport, false);
+});
+
+runTest("20. Reporte cargado sin analizar pide el análisis", () => {
+  const state = disputeProcessState({
+    reports: [{ id: "r1", status: "LOADED" }],
+    items: [],
+  });
+  assert.equal(state.stage, "ANALYZE_REPORT");
+  assert.equal(state.nextAction, "analyze_report");
+  assert.equal(state.reportId, "r1");
+});
+
+runTest("21. Análisis en curso no dispara otro análisis", () => {
+  const state = disputeProcessState({
+    reports: [{ id: "r1", status: "ANALYZING" }],
+  });
+  assert.equal(state.stage, "ANALYZING");
+  assert.equal(state.nextAction, "wait");
+  assert.equal(state.analyzing, true);
+});
+
+runTest("22. Reporte analizado sin partidas disputables", () => {
+  const state = disputeProcessState({
+    reports: [{ id: "r1", status: "ANALYZED" }],
+    items: [{ isDisputable: false }, { isDisputable: true, selected: false }],
+  });
+  assert.equal(state.stage, "NO_DISPUTABLE_ITEMS");
+  assert.equal(state.nextAction, "review_items");
+  assert.equal(state.disputableItems, 0);
+});
+
+runTest("23. Reporte analizado con partidas listas para cartas", () => {
+  const state = disputeProcessState({
+    reports: [{ id: "r1", status: "ANALYZED" }],
+    items: [{}, { selected: false }],
+  });
+  assert.equal(state.stage, "READY_FOR_LETTERS");
+  assert.equal(state.nextAction, "generate_letters");
+  assert.equal(state.disputableItems, 1);
 });
 
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);
