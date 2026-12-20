@@ -21,6 +21,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from .engine import TEMPLATES, build_dispute_plan, validate_letter
+from .process import dispute_process_state
 
 TOKEN = os.environ.get("DISPUTE_ENGINE_TOKEN", "")
 STATIC_DIR = Path(__file__).with_name("static")
@@ -115,6 +116,19 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
             return
         if not isinstance(payload, dict):
             self._send_json(400, {"error": "JSON body must be an object."})
+            return
+
+        if parsed.path == "/process":
+            client = payload.get("client")
+            if not isinstance(client, dict):
+                self._send_json(400, {"error": "Missing client object."})
+                return
+            for key in ("items", "reports"):
+                rows = client.get(key) or []
+                if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+                    self._send_json(400, {"error": f"client.{key} must be an array of objects."})
+                    return
+            self._send_json(200, {"process": dispute_process_state(client)})
             return
 
         if parsed.path == "/plan":

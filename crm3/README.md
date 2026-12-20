@@ -85,6 +85,7 @@ ejemplo. Endpoints:
 | GET | `/` | Página de prueba con expediente de ejemplo. |
 | GET | `/health` | Estado y número de plantillas. |
 | GET | `/templates?round=2&target=CRA` | Catálogo filtrable. |
+| POST | `/process` | Recibe `{client}` y devuelve el paso del área de disputa: agregar reporte, analizar, esperar o generar cartas. |
 | POST | `/plan` | Recibe `{client, templates?, options?}` y devuelve `{plan}`. |
 | POST | `/validate` | Recibe `{letterText, templateCode, targetEntity, ...}` y devuelve el QC. |
 
@@ -96,12 +97,28 @@ Protección opcional con `DISPUTE_ENGINE_TOKEN`; el cliente debe enviar
 El servidor Python del CRM3 puede importar el paquete directamente:
 
 ```python
-from dispute_engine import build_dispute_plan
+from dispute_engine import build_dispute_plan, dispute_process_state
 
 def api_dispute_engine_plan(client_id: int) -> dict:
-    client = load_client_bundle(client_id)  # client + items + docs + responses
+    client = load_client_bundle(client_id)  # client + reports + items + docs + responses
     return build_dispute_plan(client=client, options={"groupingMode": "AUTO"})
+
+def api_dispute_area(client_id: int) -> dict:
+    client = load_client_bundle(client_id)
+    return dispute_process_state(client)
 ```
+
+`dispute_process_state` devuelve `stage` y `nextAction` para que el área de
+disputa no quede vacía:
+
+- `ADD_REPORT` / `add_report`: el cliente no tiene reporte.
+- `ANALYZE_REPORT` / `analyze_report`: hay reporte cargado sin analizar.
+- `ANALYZING` / `wait`: el análisis está en curso.
+- `NO_DISPUTABLE_ITEMS` / `review_items`: el reporte se analizó sin partidas disputables.
+- `READY_FOR_LETTERS` / `generate_letters`: hay partidas para generar cartas.
+
+El bundle debe incluir `reports` con `status` (`LOADED`, `ANALYZING`,
+`ANALYZED` o `FAILED`) y `items` con `isDisputable` y `selected`.
 
 Y para persistir las cartas aprobadas, el CRM3 debe crear su tabla de cartas
 (o reutilizar la de documentos) con, como mínimo:

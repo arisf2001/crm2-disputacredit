@@ -16,6 +16,7 @@ from .engine import (
     validate_letter,
 )
 from .letter_facts import BUREAU_INFO, build_precision_letter_fields
+from .process import dispute_process_state
 
 __all__ = [
     "ALL_CODES",
@@ -24,6 +25,7 @@ __all__ = [
     "TEMPLATES",
     "build_dispute_plan",
     "build_precision_letter_fields",
+    "dispute_process_state",
     "is_original_creditor_bank",
     "is_positive_good_standing_account",
     "normalize_item",
