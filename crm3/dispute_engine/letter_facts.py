@@ -286,7 +286,7 @@ def build_applicable_law_bullets(
         return [
             "- FDCPA § 809(b), 15 U.S.C. § 1692g(b): Verification of the debt and cessation of collection until verification is provided.",
             "- FCRA § 623(a)(1), 15 U.S.C. § 1681s-2(a)(1): Duty of furnishers to provide accurate information.",
-            "- FCRA § 611(a)(1), 15 U.S.C. § 1681i(a)(1): Reinvestigation of disputed information by the consumer reporting agency.",
+            "- FCRA § 623(a)(8), 15 U.S.C. § 1681s-2(a)(8): Direct dispute investigation by furnishers.",
         ]
     if target_entity == "FURNISHER":
         return [
