@@ -19,7 +19,7 @@ PYTHONPATH=crm3 python3 -m unittest discover -s crm3/tests -v
 Run the CRM3 engine service:
 
 ```bash
-PYTHONPATH=crm3 python3 -m dispute_engine.service --port 8010
+PYTHONPATH=crm3 python3 -m dispute_engine --port 8010
 ```
 
 ## Dispute engine
