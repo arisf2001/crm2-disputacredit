@@ -605,6 +605,7 @@ def build_dispute_plan(
         for r in (client.get("responses") or [])
         if int(_value(r, "round", default=1)) < round_number
     ]
+    prior_responses.sort(key=lambda r: int(r.get("round") or 0), reverse=True)
     all_items = [normalize_item(i) for i in (client.get("items") or [])]
     documents = [dict(d) for d in (client.get("documents") or [])]
     if opts.get("attachedDocTypes"):

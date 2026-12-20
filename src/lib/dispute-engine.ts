@@ -288,7 +288,9 @@ export function buildDisputePlan(input: {
   const today = opts.today || new Date();
   const round = client.currentRound || 1;
   const groupingMode = (opts.groupingMode || "AUTO").toUpperCase();
-  const priorResponses = (client.responses || []).filter((r) => r.round < round);
+  const priorResponses = (client.responses || [])
+    .filter((r) => r.round < round)
+    .sort((a, b) => b.round - a.round);
   const availableCodes = new Set(templates.map((t) => t.code));
   const templateMap = new Map(templates.map((t) => [t.code, t]));
   const allDocs = client.documents || [];
