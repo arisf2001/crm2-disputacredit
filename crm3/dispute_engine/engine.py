@@ -687,6 +687,11 @@ def build_dispute_plan(
         if not template:
             warnings.append(f"Plantilla {group['templateCode']} no está activa; se omite el grupo {key}.")
             continue
+        if template.get("targetEntity") != group["target"]:
+            warnings.append(
+                f"Plantilla {group['templateCode']} no corresponde al destinatario {group['target']}; se omite el grupo {key}."
+            )
+            continue
 
         primary = group["items"][0]
         recipient = _recipient_for(group["target"], primary)

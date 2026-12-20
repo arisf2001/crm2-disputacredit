@@ -381,6 +381,12 @@ export function buildDisputePlan(input: {
       warnings.push(`Plantilla ${group.templateCode} no está activa; se omite el grupo ${key}.`);
       continue;
     }
+    if (template.targetEntity !== group.target) {
+      warnings.push(
+        `Plantilla ${group.templateCode} no corresponde al destinatario ${group.target}; se omite el grupo ${key}.`
+      );
+      continue;
+    }
 
     const primary = group.items[0];
     const recipient = recipientFor(group.target, primary, client);

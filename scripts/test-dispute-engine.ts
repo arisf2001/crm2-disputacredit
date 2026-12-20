@@ -266,4 +266,19 @@ runTest("13. Tres burós: la evidencia se identifica como Three-Bureau", () => {
   assert.ok(plan.letters[0].bodyText.includes("Three-Bureau Consumer Credit Report excerpts"));
 });
 
+runTest("14. Una plantilla de otro destinatario no se envía por error", () => {
+  const limited = templates.filter((t) => t.code === "PRO_R3_UNRESOLVED");
+  const plan = buildDisputePlan({
+    client: client([item()], {
+      currentRound: 2,
+      responses: [
+        { round: 1, bureau: "EQUIFAX", outcome: "VERIFIED", receivedAt: "2026-12-01" },
+      ],
+    }),
+    templates: limited,
+  });
+  assert.ok(!plan.letters.some((l) => l.targetEntity === "FURNISHER"));
+  assert.ok(plan.warnings.some((w) => w.includes("no corresponde al destinatario")));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

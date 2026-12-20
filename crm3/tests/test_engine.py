@@ -292,6 +292,21 @@ class EnginePlanTests(unittest.TestCase):
         self.assertGreater(len(plan["letters"]), 0)
         self.assertIn("Three-Bureau Consumer Credit Report excerpts", plan["letters"][0]["bodyText"])
 
+    def test_template_target_mismatch_is_skipped(self):
+        limited = [t for t in TEMPLATES if t["template_id"] == "PRO_R3_UNRESOLVED"]
+        plan = build_dispute_plan(
+            client=client(
+                [base_charge_off()],
+                currentRound=2,
+                responses=[
+                    {"round": 1, "bureau": "EQUIFAX", "outcome": "VERIFIED", "receivedAt": "2026-12-01"}
+                ],
+            ),
+            templates=limited,
+        )
+        self.assertFalse(any(l["targetEntity"] == "FURNISHER" for l in plan["letters"]))
+        self.assertTrue(any("no corresponde al destinatario" in w for w in plan["warnings"]))
+
     def test_round_two_adds_furnisher(self):
         plan = build_dispute_plan(
             client=client(
