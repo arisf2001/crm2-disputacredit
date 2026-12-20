@@ -433,10 +433,23 @@ def validate_dispute_quality(
     if re.search(r"\bin the same month\b|\balso (shows|reports|indicates)\b|\bboth (show|report|indicate)\b", low):
         add("NO_SELF_DEFEATING_AGREEMENT", "WARNING", "Se citó otro buró que coincide con el dato negativo en lugar de contradecirlo.")
 
-    if target_entity in {"FURNISHER", "DEBT_COLLECTOR"} and all(
-        not i.get("creditorAddress") and not i.get("accountNumber") for i in items
-    ):
-        missing_info.append("Falta dirección postal de disputas o número de cuenta del acreedor/cobrador.")
+    if target_entity in {"FURNISHER", "DEBT_COLLECTOR"}:
+        without_address = [
+            i for i in items if not (i.get("creditorAddress") or "").strip()
+        ]
+        if without_address:
+            add(
+                "MISSING_RECIPIENT_ADDRESS",
+                "BLOCKER",
+                "Falta la dirección postal del acreedor/cobrador; la carta directa no puede enviarse sin destinatario verificable.",
+            )
+            missing_info.append(
+                "Dirección postal de disputas del acreedor/cobrador requerida para la carta directa."
+            )
+        if all(not i.get("accountNumber") for i in items):
+            missing_info.append(
+                "Falta número de cuenta del acreedor/cobrador para identificar la partida."
+            )
 
     if prior_responses and any((r.get("outcome") or "").upper() == "DELETED" for r in prior_responses):
         add("NO_REPEAT_RESOLVED_ITEMS", "WARNING", "Existen respuestas previas marcadas como DELETED; verificar que no se re-dispute una cuenta ya eliminada.")

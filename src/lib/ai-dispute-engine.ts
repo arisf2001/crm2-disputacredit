@@ -214,12 +214,23 @@ export function validateDisputeQuality(opts: {
     });
   }
 
-  // Control 10: Check missing address for non-CRA direct recipients
-  if (
-    (opts.targetEntity === "FURNISHER" || opts.targetEntity === "DEBT_COLLECTOR") &&
-    opts.items.every((i) => !i.creditorAddress && !i.accountNumber)
-  ) {
-    missingInfo.push("Falta dirección postal de disputas o número de cuenta del acreedor/cobrador.");
+  // Control 10: direct recipients need a real mailing address, not the fallback.
+  if (opts.targetEntity === "FURNISHER" || opts.targetEntity === "DEBT_COLLECTOR") {
+    const withoutAddress = opts.items.filter(
+      (i) => !i.creditorAddress || !i.creditorAddress.trim()
+    );
+    if (withoutAddress.length > 0) {
+      violations.push({
+        rule: "MISSING_RECIPIENT_ADDRESS",
+        severity: "BLOCKER",
+        message:
+          "Falta la dirección postal del acreedor/cobrador; la carta directa no puede enviarse sin destinatario verificable.",
+      });
+      missingInfo.push("Dirección postal de disputas del acreedor/cobrador requerida para la carta directa.");
+    }
+    if (opts.items.every((i) => !i.accountNumber)) {
+      missingInfo.push("Falta número de cuenta del acreedor/cobrador para identificar la partida.");
+    }
   }
 
   // Control 11: Do not repeat arguments for already resolved/deleted items

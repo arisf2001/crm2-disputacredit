@@ -298,6 +298,21 @@ class EnginePlanTests(unittest.TestCase):
         self.assertEqual(len(plan["skipped"]), 1)
         self.assertIn("buró válido", plan["skipped"][0]["reason"])
 
+    def test_direct_letter_without_address_is_blocked(self):
+        plan = build_dispute_plan(
+            client=client(
+                [base_charge_off(creditorAddress=None)],
+                currentRound=2,
+                responses=[{"round": 1, "bureau": "EQUIFAX", "outcome": "VERIFIED", "receivedAt": "2026-12-01"}],
+            )
+        )
+        furnisher = next(l for l in plan["letters"] if l["targetEntity"] == "FURNISHER")
+        self.assertTrue(furnisher["blocked"])
+        self.assertIn(
+            "MISSING_RECIPIENT_ADDRESS",
+            [v["rule"] for v in furnisher["quality"]["violations"]],
+        )
+
     def test_template_target_mismatch_is_skipped(self):
         limited = [t for t in TEMPLATES if t["template_id"] == "PRO_R3_UNRESOLVED"]
         plan = build_dispute_plan(

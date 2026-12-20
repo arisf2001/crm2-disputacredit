@@ -291,4 +291,22 @@ runTest("15. Una partida sin buró válido se omite", () => {
   assert.ok(plan.skipped[0].reason.includes("buró válido"));
 });
 
+runTest("16. Una carta directa sin dirección queda bloqueada", () => {
+  const plan = buildDisputePlan({
+    client: client([item({ creditorAddress: null })], {
+      currentRound: 2,
+      responses: [
+        { round: 1, bureau: "EQUIFAX", outcome: "VERIFIED", receivedAt: "2026-12-01" },
+      ],
+    }),
+    templates,
+  });
+  const furnisher = plan.letters.find((l) => l.targetEntity === "FURNISHER");
+  assert.ok(furnisher);
+  assert.equal(furnisher.blocked, true);
+  assert.ok(
+    furnisher.quality.violations.some((v) => v.rule === "MISSING_RECIPIENT_ADDRESS")
+  );
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);
