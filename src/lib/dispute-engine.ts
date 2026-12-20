@@ -262,6 +262,17 @@ function renderTemplate(template: string, vars: Record<string, string>): string 
   return out;
 }
 
+function applicableLawsFor(target: TargetEntity): string[] {
+  if (target === "CRA") return ["FCRA § 611 (15 U.S.C. § 1681i)"];
+  if (target === "DEBT_COLLECTOR") {
+    return ["FDCPA § 809 (15 U.S.C. § 1692g)", "FCRA § 623 (15 U.S.C. § 1681s-2)"];
+  }
+  if (target === "FURNISHER") {
+    return ["FCRA § 623(a)(8) (15 U.S.C. § 1681s-2(a)(8))", "Reg V 12 C.F.R. § 1022.43"];
+  }
+  return ["FCRA § 611 (15 U.S.C. § 1681i)", "FCRA § 623 (15 U.S.C. § 1681s-2)"];
+}
+
 /**
  * Builds a complete, deterministic dispute plan. The function is pure: it does
  * not touch the database, which keeps the engine testable and lets the API
@@ -496,9 +507,7 @@ export function buildDisputePlan(input: {
         targetEntity: group.target,
         round,
         detectedIssues: group.items.map((i) => `${i.creditorName}: ${i.category}`),
-        applicableLaws: quality.violations.length
-          ? []
-          : [`Dispute engine target ${group.target}`],
+        applicableLaws: applicableLawsFor(group.target),
         supportingFacts: group.items.map(
           (i) =>
             `${i.creditorName} (${i.accountNumber || "N/A"}) on ${i.bureau}: Status=${i.statusText || "N/A"}, DLA=${i.dla || "N/A"}`

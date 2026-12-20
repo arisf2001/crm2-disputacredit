@@ -493,6 +493,16 @@ def _format_client_address(client: dict[str, Any]) -> str:
     return "\n".join(part for part in [line1, line2] if part) or "Address on file"
 
 
+def _applicable_laws_for(target: str) -> list[str]:
+    if target == "CRA":
+        return ["FCRA § 611 (15 U.S.C. § 1681i)"]
+    if target == "DEBT_COLLECTOR":
+        return ["FDCPA § 809 (15 U.S.C. § 1692g)", "FCRA § 623 (15 U.S.C. § 1681s-2)"]
+    if target == "FURNISHER":
+        return ["FCRA § 623(a)(8) (15 U.S.C. § 1681s-2(a)(8))", "Reg V 12 C.F.R. § 1022.43"]
+    return ["FCRA § 611 (15 U.S.C. § 1681i)", "FCRA § 623 (15 U.S.C. § 1681s-2)"]
+
+
 def _group_key(target: str, item: dict[str, Any], template_code: str, grouping_mode: str) -> str:
     if target == "CRA":
         if grouping_mode == "BY_ACCOUNT":
@@ -765,7 +775,7 @@ def build_dispute_plan(
                     "detectedIssues": [
                         f"{i.get('creditorName')}: {i.get('category')}" for i in group["items"]
                     ],
-                    "applicableLaws": [],
+                    "applicableLaws": _applicable_laws_for(group["target"]),
                     "supportingFacts": [
                         f"{i.get('creditorName')} ({i.get('accountNumber') or 'N/A'}) on {i.get('bureau')}: Status={i.get('statusText') or 'N/A'}, DLA={i.get('dla') or 'N/A'}"
                         for i in group["items"]
