@@ -580,7 +580,11 @@ def build_dispute_plan(
     available_codes = set(template_map)
     round_number = int(client.get("currentRound") or client.get("current_round") or 1)
     grouping_mode = str(opts.get("groupingMode") or "AUTO").upper()
-    prior_responses = [normalize_response(r) for r in (client.get("responses") or [])]
+    prior_responses = [
+        normalize_response(r)
+        for r in (client.get("responses") or [])
+        if int(_value(r, "round", default=1)) < round_number
+    ]
     all_items = [normalize_item(i) for i in (client.get("items") or [])]
     documents = [dict(d) for d in (client.get("documents") or [])]
     if opts.get("attachedDocTypes"):
