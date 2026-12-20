@@ -33,6 +33,7 @@
     .error { color: #fca5a5; font-size: 13px; margin-top: 10px; }
     details { margin-top: 10px; }
     summary { cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #93a4bd; font-weight: 700; }
+    .letter pre { margin: 8px 0 0; padding: 10px; border-radius: 8px; background: #050a13; border: 1px solid #1c2940; color: #cbd5e1; font-size: 11px; line-height: 1.5; white-space: pre-wrap; max-height: 240px; overflow: auto; }
   </style>
 </head>
 <body>
@@ -114,6 +115,10 @@
           <div class="badge">${esc(letter.targetEntity)} · ${esc(letter.templateCode)}</div>
         </div>
         ${letter.blocked ? `<ul>${letter.blockReasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        <details>
+          <summary>Ver carta</summary>
+          <pre>${esc(letter.bodyText)}</pre>
+        </details>
       </div>
     `).join("");
 

@@ -789,7 +789,7 @@ def build_dispute_plan(
                         )
                         .replace(
                             "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
-                            "Following completion of the investigation, I may request a description of the procedure used to determine the accuracy and completeness of the disputed information.",
+                            "If you determine that any disputed information is accurate, please identify the specific records you relied on.",
                         )
                     )
             elif group["target"] == "DEBT_COLLECTOR":
