@@ -329,6 +329,25 @@ class EnginePlanTests(unittest.TestCase):
         self.assertEqual({l["bureau"] for l in furnishers}, {"EQUIFAX", "EXPERIAN"})
         self.assertTrue(all(len(l["itemIds"]) == 1 for l in furnishers))
 
+    def test_regulator_letters_are_split_by_bureau(self):
+        plan = build_dispute_plan(
+            client=client(
+                [
+                    base_charge_off(id="i1", bureau="EQUIFAX"),
+                    base_charge_off(id="i2", bureau="EXPERIAN", accountNumber="****2222"),
+                ],
+                currentRound=3,
+                responses=[{"round": 2, "bureau": "EQUIFAX", "outcome": "NO_CHANGE", "receivedAt": "2026-12-01"}],
+            )
+        )
+        regulators = [l for l in plan["letters"] if l["targetEntity"] == "REGULATOR"]
+        self.assertEqual(len(regulators), 2)
+        self.assertEqual(
+            sorted(item_id for l in regulators for item_id in l["itemIds"]),
+            ["i1", "i2"],
+        )
+        self.assertTrue(all(len(l["itemIds"]) == 1 for l in regulators))
+
     def test_template_target_mismatch_is_skipped(self):
         limited = [t for t in TEMPLATES if t["template_id"] == "PRO_R3_UNRESOLVED"]
         plan = build_dispute_plan(

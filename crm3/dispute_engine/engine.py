@@ -521,7 +521,7 @@ def _group_key(target: str, item: dict[str, Any], template_code: str, grouping_m
             return f"CRA::{item.get('bureau')}::{item.get('id')}"
         return f"CRA::{item.get('bureau')}::{template_code}"
     if target == "REGULATOR":
-        return f"REGULATOR::CFPB::{template_code}"
+        return f"REGULATOR::CFPB::{item.get('bureau')}::{template_code}"
     return f"{target}::{normalize_creditor(item.get('creditorName'))}::{item.get('bureau')}::{template_code}"
 
 

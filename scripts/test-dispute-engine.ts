@@ -334,4 +334,29 @@ runTest("17. Cartas directas no mezclan burós distintos", () => {
   assert.ok(furnishers.every((l) => l.itemIds.length === 1));
 });
 
+runTest("18. Reclamos al regulador se separan por buró", () => {
+  const plan = buildDisputePlan({
+    client: client(
+      [
+        item({ id: "i1", bureau: "EQUIFAX" }),
+        item({ id: "i2", bureau: "EXPERIAN", accountNumber: "****2222" }),
+      ],
+      {
+        currentRound: 3,
+        responses: [
+          { round: 2, bureau: "EQUIFAX", outcome: "NO_CHANGE", receivedAt: "2026-12-01" },
+        ],
+      }
+    ),
+    templates,
+  });
+  const regulators = plan.letters.filter((l) => l.targetEntity === "REGULATOR");
+  assert.equal(regulators.length, 2);
+  assert.deepEqual(
+    regulators.flatMap((l) => l.itemIds).sort(),
+    ["i1", "i2"]
+  );
+  assert.ok(regulators.every((l) => l.itemIds.length === 1));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

@@ -227,7 +227,7 @@ function groupKeyFor(
     if (groupingMode === "BY_ACCOUNT") return `CRA::${item.bureau}::${item.id}`;
     return `CRA::${item.bureau}::${templateCode}`;
   }
-  if (target === "REGULATOR") return `REGULATOR::CFPB::${templateCode}`;
+  if (target === "REGULATOR") return `REGULATOR::CFPB::${item.bureau}::${templateCode}`;
   return `${target}::${normalizeCreditor(item.creditorName)}::${item.bureau}::${templateCode}`;
 }
 
