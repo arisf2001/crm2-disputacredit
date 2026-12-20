@@ -313,6 +313,22 @@ class EnginePlanTests(unittest.TestCase):
             [v["rule"] for v in furnisher["quality"]["violations"]],
         )
 
+    def test_direct_letters_do_not_mix_bureaus(self):
+        plan = build_dispute_plan(
+            client=client(
+                [
+                    base_charge_off(id="i1", bureau="EQUIFAX"),
+                    base_charge_off(id="i2", bureau="EXPERIAN", accountNumber="****2222"),
+                ],
+                currentRound=2,
+                responses=[{"round": 1, "bureau": "EQUIFAX", "outcome": "VERIFIED", "receivedAt": "2026-12-01"}],
+            )
+        )
+        furnishers = [l for l in plan["letters"] if l["targetEntity"] == "FURNISHER"]
+        self.assertEqual(len(furnishers), 2)
+        self.assertEqual({l["bureau"] for l in furnishers}, {"EQUIFAX", "EXPERIAN"})
+        self.assertTrue(all(len(l["itemIds"]) == 1 for l in furnishers))
+
     def test_template_target_mismatch_is_skipped(self):
         limited = [t for t in TEMPLATES if t["template_id"] == "PRO_R3_UNRESOLVED"]
         plan = build_dispute_plan(

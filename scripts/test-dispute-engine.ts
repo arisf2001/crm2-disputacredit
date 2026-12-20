@@ -309,4 +309,29 @@ runTest("16. Una carta directa sin dirección queda bloqueada", () => {
   );
 });
 
+runTest("17. Cartas directas no mezclan burós distintos", () => {
+  const plan = buildDisputePlan({
+    client: client(
+      [
+        item({ id: "i1", bureau: "EQUIFAX" }),
+        item({ id: "i2", bureau: "EXPERIAN", accountNumber: "****2222" }),
+      ],
+      {
+        currentRound: 2,
+        responses: [
+          { round: 1, bureau: "EQUIFAX", outcome: "VERIFIED", receivedAt: "2026-12-01" },
+        ],
+      }
+    ),
+    templates,
+  });
+  const furnishers = plan.letters.filter((l) => l.targetEntity === "FURNISHER");
+  assert.equal(furnishers.length, 2);
+  assert.deepEqual(
+    new Set(furnishers.map((l) => l.bureau)),
+    new Set(["EQUIFAX", "EXPERIAN"])
+  );
+  assert.ok(furnishers.every((l) => l.itemIds.length === 1));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

@@ -228,7 +228,7 @@ function groupKeyFor(
     return `CRA::${item.bureau}::${templateCode}`;
   }
   if (target === "REGULATOR") return `REGULATOR::CFPB::${templateCode}`;
-  return `${target}::${normalizeCreditor(item.creditorName)}::${templateCode}`;
+  return `${target}::${normalizeCreditor(item.creditorName)}::${item.bureau}::${templateCode}`;
 }
 
 function letterTitle(
