@@ -98,6 +98,12 @@ interface EngineLetter {
   blocked: boolean;
   blockReasons: string[];
   bodyText: string;
+  quality?: {
+    applicableLaws?: string[];
+    missingInfo?: string[];
+    violations?: Array<{ rule: string; severity: string; message: string }>;
+    passed?: boolean;
+  };
 }
 
 interface EnginePlan {
@@ -1677,6 +1683,11 @@ export function ClientDetailView({
                         <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                           {letter.recipientName} · {letter.itemIds.length} partida(s)
                         </div>
+                        {letter.quality?.applicableLaws?.length ? (
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                            {letter.quality.applicableLaws.join(" · ")}
+                          </div>
+                        ) : null}
                         {letter.blocked && (
                           <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-300">
                             {letter.blockReasons.map((reason, idx) => (
