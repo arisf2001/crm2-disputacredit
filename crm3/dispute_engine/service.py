@@ -113,21 +113,36 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError):
             self._send_json(400, {"error": "Invalid JSON body."})
             return
+        if not isinstance(payload, dict):
+            self._send_json(400, {"error": "JSON body must be an object."})
+            return
 
         if parsed.path == "/plan":
             client = payload.get("client")
             if not isinstance(client, dict):
                 self._send_json(400, {"error": "Missing client object."})
                 return
+            for key in ("items", "documents", "responses"):
+                rows = client.get(key) or []
+                if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+                    self._send_json(400, {"error": f"client.{key} must be an array of objects."})
+                    return
             templates = payload.get("templates")
-            if templates is not None and not isinstance(templates, list):
-                self._send_json(400, {"error": "templates must be an array."})
+            if templates is not None and (
+                not isinstance(templates, list)
+                or any(not isinstance(template, dict) for template in templates)
+            ):
+                self._send_json(400, {"error": "templates must be an array of objects."})
+                return
+            options = payload.get("options") or {}
+            if not isinstance(options, dict):
+                self._send_json(400, {"error": "options must be an object."})
                 return
             try:
                 plan = build_dispute_plan(
                     client=client,
                     templates=templates,
-                    options=payload.get("options") or {},
+                    options=options,
                 )
             except (TypeError, ValueError) as exc:
                 self._send_json(400, {"error": str(exc) or "Invalid plan request."})
@@ -141,6 +156,11 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
             if missing:
                 self._send_json(400, {"error": f"Missing fields: {', '.join(missing)}"})
                 return
+            for key in ("items", "docs", "priorResponses"):
+                rows = payload.get(key) or []
+                if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+                    self._send_json(400, {"error": f"{key} must be an array of objects."})
+                    return
             try:
                 result = validate_letter(
                     letter_text=payload["letterText"],
