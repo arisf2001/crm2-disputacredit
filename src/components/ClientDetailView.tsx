@@ -623,10 +623,12 @@ export function ClientDetailView({
             {
               title: "Análisis",
               sub:
-                client.items.length > 0
+                analyzedReports.length > 0
                   ? `${disputableItems.length} disputables`
-                  : "Pendiente",
-              done: client.items.length > 0,
+                  : client.items.length > 0
+                    ? `${disputableItems.length} disputables`
+                    : "Pendiente",
+              done: analyzedReports.length > 0,
             },
             {
               title: "Disputa",
