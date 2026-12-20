@@ -87,7 +87,11 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
             query = parse_qs(parsed.query)
             catalog = _template_catalog()
             if query.get("round"):
-                wanted = int(query["round"][0])
+                try:
+                    wanted = int(query["round"][0])
+                except ValueError:
+                    self._send_json(400, {"error": "round must be an integer."})
+                    return
                 catalog = [t for t in catalog if t["round"] == wanted]
             if query.get("target"):
                 wanted = query["target"][0].upper()
@@ -119,11 +123,15 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
             if templates is not None and not isinstance(templates, list):
                 self._send_json(400, {"error": "templates must be an array."})
                 return
-            plan = build_dispute_plan(
-                client=client,
-                templates=templates,
-                options=payload.get("options") or {},
-            )
+            try:
+                plan = build_dispute_plan(
+                    client=client,
+                    templates=templates,
+                    options=payload.get("options") or {},
+                )
+            except (TypeError, ValueError) as exc:
+                self._send_json(400, {"error": str(exc) or "Invalid plan request."})
+                return
             self._send_json(200, {"plan": plan})
             return
 
@@ -133,15 +141,19 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
             if missing:
                 self._send_json(400, {"error": f"Missing fields: {', '.join(missing)}"})
                 return
-            result = validate_letter(
-                letter_text=payload["letterText"],
-                template_code=payload["templateCode"],
-                target_entity=payload["targetEntity"],
-                round_number=int(payload.get("round") or 1),
-                items=payload.get("items") or [],
-                docs=payload.get("docs") or [],
-                prior_responses=payload.get("priorResponses") or [],
-            )
+            try:
+                result = validate_letter(
+                    letter_text=payload["letterText"],
+                    template_code=payload["templateCode"],
+                    target_entity=payload["targetEntity"],
+                    round_number=int(payload.get("round") or 1),
+                    items=payload.get("items") or [],
+                    docs=payload.get("docs") or [],
+                    prior_responses=payload.get("priorResponses") or [],
+                )
+            except (TypeError, ValueError) as exc:
+                self._send_json(400, {"error": str(exc) or "Invalid validation request."})
+                return
             self._send_json(200, result)
             return
 
