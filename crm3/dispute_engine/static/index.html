@@ -105,12 +105,17 @@
   }
 
   function render(plan) {
-    const letters = plan.letters.map((letter) => `
+    const letters = plan.letters.map((letter) => {
+      const laws = letter.quality?.applicableLaws?.length
+        ? `<div class="meta">${esc(letter.quality.applicableLaws.join(" · "))}</div>`
+        : "";
+      return `
       <div class="letter ${letter.blocked ? "blocked" : ""}">
         <div class="row">
           <div>
             <div class="title">${esc(letter.title)}</div>
             <div class="meta">${esc(letter.recipientName)} · ${letter.itemIds.length} partida(s)</div>
+            ${laws}
           </div>
           <div class="badge">${esc(letter.targetEntity)} · ${esc(letter.templateCode)}</div>
         </div>
@@ -120,7 +125,8 @@
           <pre>${esc(letter.bodyText)}</pre>
         </details>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     const skipped = plan.skipped.length ? `
       <details>
