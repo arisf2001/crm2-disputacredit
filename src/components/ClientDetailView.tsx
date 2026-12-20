@@ -87,6 +87,39 @@ interface LetterRow {
   deliveredAt?: string | null;
 }
 
+interface EngineLetter {
+  key: string;
+  title: string;
+  recipientType: string;
+  recipientName: string;
+  templateCode: string;
+  targetEntity: string;
+  itemIds: string[];
+  blocked: boolean;
+  blockReasons: string[];
+}
+
+interface EnginePlan {
+  round: number;
+  letters: EngineLetter[];
+  skipped: Array<{
+    itemId: string;
+    creditorName: string;
+    bureau: string;
+    targetEntity: string;
+    reason: string;
+  }>;
+  stats: {
+    totalItems: number;
+    disputableItems: number;
+    letters: number;
+    blocked: number;
+    skipped: number;
+  };
+  missingInfo: string[];
+  warnings: string[];
+}
+
 interface ClientFull {
   id: string;
   fullName: string;
@@ -160,6 +193,10 @@ export function ClientDetailView({
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [generating, setGenerating] = useState(false);
+  const [engineOpen, setEngineOpen] = useState(false);
+  const [engineLoading, setEngineLoading] = useState(false);
+  const [engineCreating, setEngineCreating] = useState(false);
+  const [enginePlan, setEnginePlan] = useState<EnginePlan | null>(null);
   const [groupingMode, setGroupingMode] = useState("AUTO");
   const [mailingId, setMailingId] = useState<string | null>(null);
   const [mailingRound, setMailingRound] = useState(false);
@@ -311,6 +348,48 @@ export function ClientDetailView({
       }
     } finally {
       setGenerating(false);
+    }
+  }
+
+  async function previewDisputeEngine() {
+    setEngineOpen(true);
+    setEngineLoading(true);
+    setEnginePlan(null);
+    try {
+      const res = await fetch("/api/disputes/engine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, mode: "PLAN", groupingMode }),
+      });
+      const data = await res.json();
+      if (res.ok) setEnginePlan(data.plan);
+      else onToast(data.error || "Error ejecutando el motor de disputa");
+    } finally {
+      setEngineLoading(false);
+    }
+  }
+
+  async function createDisputeEngineLetters() {
+    setEngineCreating(true);
+    try {
+      const res = await fetch("/api/disputes/engine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, mode: "CREATE", groupingMode }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setEnginePlan(data.plan);
+        onToast(
+          `${data.createdLetters.length} carta(s) creadas en borrador` +
+            (data.blockedLetters.length ? ` · ${data.blockedLetters.length} bloqueada(s)` : "")
+        );
+        await loadClient();
+      } else {
+        onToast(data.error || "Error creando cartas del motor");
+      }
+    } finally {
+      setEngineCreating(false);
     }
   }
 
@@ -1365,14 +1444,24 @@ export function ClientDetailView({
                 </select>
               </div>
             </div>
-            <button
-              type="button"
-              disabled={generating || selectedItems.length === 0}
-              onClick={generateLetters}
-              className="crm-btn-primary px-6 py-2.5"
-            >
-              {generating ? "Generando cartas..." : "Generar cartas"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={engineLoading}
+                onClick={previewDisputeEngine}
+                className="crm-btn-secondary px-4 py-2.5"
+              >
+                {engineLoading ? "Analizando..." : "Motor de disputa"}
+              </button>
+              <button
+                type="button"
+                disabled={generating || selectedItems.length === 0}
+                onClick={generateLetters}
+                className="crm-btn-primary px-6 py-2.5"
+              >
+                {generating ? "Generando cartas..." : "Generar cartas"}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1504,6 +1593,137 @@ export function ClientDetailView({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {engineOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setEngineOpen(false)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-white dark:bg-[#111B2E] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Motor de disputa
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
+                  Ronda {enginePlan?.round ?? client.currentRound}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Selección por ronda, destinatario y respuesta previa. Las cartas se crean en borrador y requieren aprobación.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEngineOpen(false)}
+                className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {engineLoading && (
+              <div className="py-12 text-center text-sm text-slate-500">Analizando partidas y plantillas...</div>
+            )}
+
+            {!engineLoading && enginePlan && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    ["Cartas", enginePlan.stats.letters],
+                    ["Bloqueadas", enginePlan.stats.blocked],
+                    ["Omitidas", enginePlan.stats.skipped],
+                    ["Partidas", enginePlan.stats.disputableItems],
+                  ].map(([label, value]) => (
+                    <div key={String(label)} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500">{label}</div>
+                      <div className="text-xl font-bold text-slate-900 dark:text-white">{value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {enginePlan.letters.length > 0 && (
+                  <div className="space-y-2">
+                    {enginePlan.letters.map((letter) => (
+                      <div
+                        key={letter.key}
+                        className={`rounded-xl border p-3 ${
+                          letter.blocked
+                            ? "border-amber-300 bg-amber-50 dark:bg-amber-950/20"
+                            : "border-slate-200 dark:border-slate-800"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {letter.title}
+                          </div>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            {letter.targetEntity} · {letter.templateCode}
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                          {letter.recipientName} · {letter.itemIds.length} partida(s)
+                        </div>
+                        {letter.blocked && (
+                          <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-300">
+                            {letter.blockReasons.map((reason, idx) => (
+                              <li key={idx}>• {reason}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {enginePlan.missingInfo.length > 0 && (
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      Información faltante
+                    </div>
+                    <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                      {enginePlan.missingInfo.map((info, idx) => (
+                        <li key={idx}>• {info}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {enginePlan.skipped.length > 0 && (
+                  <details className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                    <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Partidas omitidas ({enginePlan.skipped.length})
+                    </summary>
+                    <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                      {enginePlan.skipped.map((skip, idx) => (
+                        <li key={idx}>
+                          • {skip.creditorName} ({skip.bureau}, {skip.targetEntity}): {skip.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <button type="button" onClick={() => setEngineOpen(false)} className="crm-btn-secondary">
+                    Cerrar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={engineCreating || enginePlan.letters.length === 0}
+                    onClick={createDisputeEngineLetters}
+                    className="crm-btn-primary"
+                  >
+                    {engineCreating ? "Creando..." : "Crear cartas en borrador"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

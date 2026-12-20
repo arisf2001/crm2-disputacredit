@@ -1,0 +1,3087 @@
+{
+  "generatedAt": "2026-12-20T21:38:11.661Z",
+  "source": "crm2-disputacredit/src/lib/pro-dispute-library.ts",
+  "legalProvisions": {
+    "FCRA_604": {
+      "code": "FCRA_604",
+      "citation": "FCRA § 604 (15 U.S.C. § 1681b)",
+      "title": "Permissible Purposes of Consumer Reports",
+      "application": "Restricts when a CRA may furnish and a user may obtain a consumer report; applies to hard inquiries lacking a documented permissible purpose.",
+      "prerequisites": [
+        "Hard inquiry appears on the consumer's file",
+        "Consumer did not authorize or initiate a credit/account transaction with the inquiring entity"
+      ],
+      "validRecipients": [
+        "CRA",
+        "FURNISHER",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Inquirer name",
+        "Inquiry date",
+        "Confirmation inquiry is not linked to an open account"
+      ],
+      "supportingEvidence": [
+        "Credit report inquiry section",
+        "Consumer statement of non-authorization"
+      ],
+      "limitsAndExceptions": "Does not apply to soft inquiries, account review pulls by existing creditors, or prescreened offers permitted under §1681b(c)."
+    },
+    "FCRA_605": {
+      "code": "FCRA_605",
+      "citation": "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+      "title": "Obsolescence & Running of Reporting Period (DOFD)",
+      "application": "Limits most adverse items to 7 years (10 years for bankruptcies) and anchors the 7-year clock for charge-offs/collections to 180 days after the Date of First Delinquency (DOFD).",
+      "prerequisites": [
+        "Account is derogatory/delinquent",
+        "DOFD is omitted, altered (re-aged), or exceeds the statutory reporting period"
+      ],
+      "validRecipients": [
+        "CRA",
+        "FURNISHER",
+        "DEBT_COLLECTOR",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "DOFD or delinquency timeline",
+        "Account status",
+        "Bureau reporting dates"
+      ],
+      "supportingEvidence": [
+        "Prior credit reports showing earlier DOFD",
+        "Original creditor statements"
+      ],
+      "limitsAndExceptions": "Exceptions exist for high-value transactions/employment under §1681c(b); applies only to delinquent accounts, never open current accounts."
+    },
+    "FCRA_605B": {
+      "code": "FCRA_605B",
+      "citation": "FCRA § 605B (15 U.S.C. § 1681c-2)",
+      "title": "Block of Information Resulting from Identity Theft",
+      "application": "Requires a CRA to block reporting of information identified by the consumer as resulting from identity theft within 4 business days of receiving required documentation.",
+      "prerequisites": [
+        "Consumer asserts identity theft supported by an FTC Identity Theft Report or police report",
+        "Proof of identity and specific identification of fraudulent items"
+      ],
+      "validRecipients": [
+        "CRA",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Specific fraudulent account(s)",
+        "Statement that consumer did not authorize or benefit"
+      ],
+      "supportingEvidence": [
+        "FTC Identity Theft Report / Police Report",
+        "Government ID",
+        "Proof of address"
+      ],
+      "limitsAndExceptions": "NEVER invoke without genuine identity theft facts and an Identity Theft Report; CRAs may decline or rescind a block under §1681c-2(c) if material misrepresentation occurred."
+    },
+    "FCRA_607B": {
+      "code": "FCRA_607B",
+      "citation": "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+      "title": "Maximum Possible Accuracy Procedures",
+      "application": "Requires CRAs to follow reasonable procedures to assure maximum possible accuracy, particularly relevant in mixed files, duplicate accounts, and patently contradictory data.",
+      "prerequisites": [
+        "Demonstrable systemic or file-merging inaccuracy (e.g. mixed file, duplicate tradelines)"
+      ],
+      "validRecipients": [
+        "CRA",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Specific inaccurate/foreign identifiers or duplicate tradeline details"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpts",
+        "Identity verification documents"
+      ],
+      "limitsAndExceptions": "Applies to CRAs, not furnishers or debt collectors; does not impose strict liability without unreasonable procedures."
+    },
+    "FCRA_609": {
+      "code": "FCRA_609",
+      "citation": "FCRA § 609 (15 U.S.C. § 1681g)",
+      "title": "Disclosures to Consumers",
+      "application": "Entitles the consumer to disclosure of all information in their file and the sources of that information.",
+      "prerequisites": [
+        "Consumer requests file disclosure and source identification"
+      ],
+      "validRecipients": [
+        "CRA"
+      ],
+      "requiredFacts": [
+        "Consumer identity verification",
+        "Specific items whose source disclosure is requested"
+      ],
+      "supportingEvidence": [
+        "Government ID",
+        "Proof of address"
+      ],
+      "limitsAndExceptions": "§609 is a file disclosure right, NOT a standalone deletion demand and does NOT require CRAs to produce original signed wet-ink contracts."
+    },
+    "FCRA_611": {
+      "code": "FCRA_611",
+      "citation": "FCRA § 611 (15 U.S.C. § 1681i)",
+      "title": "Procedure in Case of Disputed Accuracy (Reinvestigation)",
+      "application": "Requires a CRA to conduct a reasonable reinvestigation generally within 30 days (45 days if new info submitted during investigation), forward all relevant consumer documentation to the furnisher (§1681i(a)(2)), delete/modify unverified or inaccurate data (§1681i(a)(5)), provide written results (§1681i(a)(6)), and provide Method of Verification within 15 days upon request (§1681i(a)(7)).",
+      "prerequisites": [
+        "Consumer disputes completeness or accuracy of a specific item in a CRA file"
+      ],
+      "validRecipients": [
+        "CRA",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Account identification",
+        "Specific inaccurate field(s)",
+        "Factual explanation"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpt",
+        "Supporting records if available",
+        "ID/Address verification"
+      ],
+      "limitsAndExceptions": "Applies to CRAs only; CRA may terminate a dispute only if reasonably determined frivolous/irrelevant under §1681i(a)(3) with written notice within 5 business days."
+    },
+    "FCRA_623": {
+      "code": "FCRA_623",
+      "citation": "FCRA § 623 (15 U.S.C. § 1681s-2)",
+      "title": "Responsibilities of Furnishers of Information",
+      "application": "Prohibits furnishers from reporting information known or reasonably believed to be inaccurate (§1681s-2(a)(1)), requires accurate DOFD reporting (§1681s-2(a)(5)), requires investigation of direct consumer disputes (§1681s-2(a)(8)), and requires reasonable investigation upon receiving an ACDV from a CRA (§1681s-2(b)).",
+      "prerequisites": [
+        "Furnisher is reporting inaccurate/incomplete data to one or more CRAs"
+      ],
+      "validRecipients": [
+        "FURNISHER",
+        "DEBT_COLLECTOR",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Account number",
+        "Specific inaccurate fields reported",
+        "Factual discrepancy"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpts",
+        "Billing statements / payment records / settlement letters"
+      ],
+      "limitsAndExceptions": "Private right of action generally attaches to §1681s-2(b) after a CRA dispute, while §1681s-2(a) is enforced by federal/state agencies; direct disputes must meet 12 CFR §1022.43."
+    },
+    "REG_V_1022_43": {
+      "code": "REG_V_1022_43",
+      "citation": "Regulation V, 12 C.F.R. § 1022.43",
+      "title": "Direct Disputes to Furnishers",
+      "application": "Governs direct consumer disputes submitted to furnishers regarding liability, terms, account performance, or other information contained in a consumer report.",
+      "prerequisites": [
+        "Dispute sent directly to furnisher's dispute address",
+        "Identifies specific information disputed, explains basis, and includes supporting documentation"
+      ],
+      "validRecipients": [
+        "FURNISHER",
+        "DEBT_COLLECTOR"
+      ],
+      "requiredFacts": [
+        "Account identification",
+        "Specific disputed fields",
+        "Factual explanation"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpt",
+        "Statements, receipts, or correspondence"
+      ],
+      "limitsAndExceptions": "Does not apply to disputes about identifying info (name/DOB/SSN/address), inquiries, public records, or disputes submitted by credit repair organizations under §1022.43(b)."
+    },
+    "FDCPA_809": {
+      "code": "FDCPA_809",
+      "citation": "FDCPA § 809 (15 U.S.C. § 1692g)",
+      "title": "Validation of Debts",
+      "application": "Requires a third-party debt collector to provide written validation of a debt (and cease collection of the disputed portion until mailed) when disputed in writing within 30 days of initial communication.",
+      "prerequisites": [
+        "Recipient is a third-party debt collector under 15 U.S.C. §1692a(6)",
+        "Debt is a consumer debt"
+      ],
+      "validRecipients": [
+        "DEBT_COLLECTOR"
+      ],
+      "requiredFacts": [
+        "Collector name",
+        "Account/reference number",
+        "Specific dispute of debt validity or amount"
+      ],
+      "supportingEvidence": [
+        "Collection notice or credit report excerpt"
+      ],
+      "limitsAndExceptions": "Applies ONLY to third-party debt collectors — NEVER to CRAs or original creditors collecting their own debt. Cease-collection mandate applies strictly to written disputes within the 30-day validation window."
+    },
+    "FDCPA_807_8": {
+      "code": "FDCPA_807_8",
+      "citation": "FDCPA § 807(8) (15 U.S.C. § 1692e(8))",
+      "title": "False or Misleading Credit Reporting by Debt Collectors",
+      "application": "Prohibits a debt collector from communicating credit information known or which should be known to be false, including failure to communicate that a disputed debt is disputed.",
+      "prerequisites": [
+        "Recipient is a third-party debt collector reporting false or undisputed-marked debt"
+      ],
+      "validRecipients": [
+        "DEBT_COLLECTOR",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Collector account reference",
+        "Exact false information reported or omitted dispute flag"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpt",
+        "Prior dispute notice"
+      ],
+      "limitsAndExceptions": "Applies only to third-party debt collectors, not original creditors or CRAs."
+    },
+    "TILA_1642": {
+      "code": "TILA_1642",
+      "citation": "TILA (15 U.S.C. § 1642) & Reg Z (12 C.F.R. § 1026.12(a))",
+      "title": "Issuance of Unsolicited Credit Cards Prohibited",
+      "application": "Prohibits issuing a credit card except in response to a request or application therefor (excluding renewals/substitutions).",
+      "prerequisites": [
+        "Credit card account was opened/issued without consumer request or application"
+      ],
+      "validRecipients": [
+        "CRA",
+        "FURNISHER",
+        "REGULATOR"
+      ],
+      "requiredFacts": [
+        "Card issuer",
+        "Account number",
+        "Confirmation no application or request was submitted"
+      ],
+      "supportingEvidence": [
+        "Credit report excerpt",
+        "Consumer statement"
+      ],
+      "limitsAndExceptions": "Does not apply to renewal or substitution of an accepted credit card."
+    },
+    "FCBA_1666": {
+      "code": "FCBA_1666",
+      "citation": "Fair Credit Billing Act (15 U.S.C. § 1666) & Reg Z (12 C.F.R. § 1026.13)",
+      "title": "Correction of Billing Errors on Open-End Credit",
+      "application": "Establishes written billing-error dispute procedures for unauthorized charges, miscredited payments, or computation errors on open-end credit accounts (credit cards).",
+      "prerequisites": [
+        "Open-end credit account (credit card)",
+        "Written notice sent to creditor's billing-inquiries address within 60 days of statement containing the error"
+      ],
+      "validRecipients": [
+        "FURNISHER"
+      ],
+      "requiredFacts": [
+        "Account number",
+        "Date and dollar amount of billing error",
+        "Explanation of error"
+      ],
+      "supportingEvidence": [
+        "Periodic billing statement",
+        "Payment confirmation / receipts"
+      ],
+      "limitsAndExceptions": "Applies to open-end credit furnishers (not CRAs) and requires timely written notice within 60 days of the first statement showing the error."
+    },
+    "ECOA_1691": {
+      "code": "ECOA_1691",
+      "citation": "ECOA (15 U.S.C. § 1691) & Reg B (12 C.F.R. § 1002.10)",
+      "title": "Furnishing of Credit Information (Authorized User / Spousal Accounts)",
+      "application": "Governs accurate designation of contractual liability vs. authorized-user participation when furnishing account information.",
+      "prerequisites": [
+        "Consumer is inaccurately reported as contractually liable or as an unauthorized user"
+      ],
+      "validRecipients": [
+        "CRA",
+        "FURNISHER"
+      ],
+      "requiredFacts": [
+        "Account identification",
+        "Actual relationship (authorized user vs. primary/joint obligor)"
+      ],
+      "supportingEvidence": [
+        "Account agreement or correspondence removing authorized user"
+      ],
+      "limitsAndExceptions": "Applies to credit reporting designations of liability/participation; does not erase valid joint contractual obligations."
+    }
+  },
+  "templates": [
+    {
+      "template_id": "PRO_A01_R1",
+      "template_name": "A01 — Unrecognized Account (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Unrecognized Account",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Account does not belong to consumer",
+        "No contractual obligation or recognition"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "bureau"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Account attribution challenge",
+        "Request for furnisher-level verification of consumer ownership"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate ownership attribution",
+        "Delete tradeline if ownership cannot be verified"
+      ],
+      "prohibited_claims": [
+        "Do not claim identity theft without police/FTC report",
+        "Do not demand wet-ink signed contract as statutory mandate"
+      ],
+      "response_strategy": "If verified without ownership proof, escalate to R2 Method of Verification (§611(a)(7)) and Direct Furnisher Dispute.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: FORMAL DISPUTE OF UNRECOGNIZED ACCOUNT — REQUEST FOR REINVESTIGATION (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI am writing to formally dispute an account appearing on my consumer credit file that I do not recognize and for which I have no record of contractual responsibility.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A02_R1",
+      "template_name": "A02 — Identity Theft Block Request §605B (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Identity Theft",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 605B (15 U.S.C. § 1681c-2)",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Documented identity theft",
+        "FTC Identity Theft Report or Police Report available"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "bureau",
+        "identityTheftReport"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Mandatory 4-business-day statutory block under §605B",
+        "Identification of fraudulent tradelines"
+      ],
+      "evidence_requirements": [
+        "FTC Identity Theft Report or Police Report",
+        "Government ID",
+        "Proof of address"
+      ],
+      "requested_actions": [
+        "Block fraudulent tradeline within 4 business days under 15 U.S.C. §1681c-2",
+        "Notify furnisher of block"
+      ],
+      "prohibited_claims": [
+        "NEVER use without verified identity theft facts and an Identity Theft Report"
+      ],
+      "response_strategy": "Verify block confirmation within 4 business days; if declined without statutory basis under §1681c-2(c), prepare CFPB escalation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: REQUEST TO BLOCK INFORMATION RESULTING FROM IDENTITY THEFT (15 U.S.C. § 1681c-2)\n\nTo Whom It May Concern:\n\nI am a victim of identity theft and formally request that you block the reporting of the fraudulent information identified below from my consumer credit file.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A03_R1",
+      "template_name": "A03 — Account Opened Without Authorization (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Unauthorized Account Opening",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Consumer never applied for or authorized opening of the account",
+        "No FTC report yet on file"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dateOpened"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Lack of authorization to open account",
+        "Request for reasonable reinvestigation of account attribution"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate account authorization with furnisher",
+        "Delete if authorization cannot be verified"
+      ],
+      "prohibited_claims": [
+        "Do not assert statutory §605B 4-day block unless an Identity Theft Report is enclosed"
+      ],
+      "response_strategy": "If consumer later obtains an FTC Identity Theft Report, transition to PRO_A02_R1 (§605B).",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF ACCOUNT OPENED WITHOUT CONSUMER AUTHORIZATION (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the account listed below, which appears on my consumer credit file despite never having been applied for or authorized by me.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A04_R1",
+      "template_name": "A04 — Mixed Credit File Dispute §607(b) (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Mixed File",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "File contains identifiers, addresses, or accounts belonging to another consumer with a similar name/SSN"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "bureau"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Evidence of merged/mixed consumer file",
+        "Request to segregate file and remove foreign tradelines"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "SSN verification",
+        "Proof of address",
+        "Credit report excerpt highlighting foreign data"
+      ],
+      "requested_actions": [
+        "Unmerge mixed file",
+        "Delete all tradelines and personal identifiers belonging to another individual"
+      ],
+      "prohibited_claims": [
+        "Do not claim fraud if the issue is a CRA file-merging error"
+      ],
+      "response_strategy": "Follow up with R2 MOV and CFPB escalation if foreign tradelines reappear after suppression.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: URGENT DISPUTE OF MIXED CONSUMER CREDIT FILE (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nMy consumer credit file contains accounts and/or identifying data belonging to another individual, indicating a mixed-file error in your reporting system.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A05_R1",
+      "template_name": "A05 — Erroneous Authorized User Reporting (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Incorrect Authorized User",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "ECOA (15 U.S.C. § 1691) & Reg B (12 C.F.R. § 1002.10)"
+      ],
+      "factual_conditions": [
+        "Consumer is listed as authorized user without contractual liability or was removed from the account"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "No contractual liability for account",
+        "Inaccurate ECOA/responsibility designation"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Removal confirmation if available"
+      ],
+      "requested_actions": [
+        "Remove authorized-user tradeline or correct contractual responsibility code"
+      ],
+      "prohibited_claims": [
+        "Do not misrepresent a joint contractual obligation as an authorized-user account"
+      ],
+      "response_strategy": "If bureau verifies, send PRO_FURN_ECOA directly to the card issuer.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF ERRONEOUS AUTHORIZED USER ACCOUNT REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the reporting of the account below on my consumer file because I have no contractual liability for this obligation and am inaccurately reported as an authorized user or responsible party.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A06_R1",
+      "template_name": "A06 — Hard Inquiry Without Permissible Purpose §604 (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Impermissible Hard Inquiry",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 604 (15 U.S.C. § 1681b)",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Hard inquiry on file",
+        "Not linked to an open account",
+        "No credit application authorized"
+      ],
+      "required_fields": [
+        "creditorName",
+        "dateOpened",
+        "bureau"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Absence of permissible purpose under §604",
+        "Request for verification or deletion of unauthorized hard inquiry"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Credit report inquiry excerpt"
+      ],
+      "requested_actions": [
+        "Verify documented permissible purpose",
+        "Delete unverified hard inquiry"
+      ],
+      "prohibited_claims": [
+        "Never dispute a hard inquiry linked to an open account in good standing"
+      ],
+      "response_strategy": "If verified, request identity of person who certified permissible purpose under §609.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF UNAUTHORIZED HARD INQUIRY LACKING PERMISSIBLE PURPOSE (15 U.S.C. §§ 1681b, 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the hard credit inquiry listed below because I did not apply for credit with, nor authorize a consumer report pull by, the inquiring entity.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_A07_R1",
+      "template_name": "A07 — Inaccurate Personal Identifying Information (R1 CRA)",
+      "dispute_category": "A_IDENTITY_OWNERSHIP",
+      "dispute_subcategory": "Personal Information Error",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Misspelled name, outdated/wrong address, incorrect DOB, or wrong employer on file"
+      ],
+      "required_fields": [
+        "clientName",
+        "clientAddress",
+        "bureau"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Correction of inaccurate personal identifiers to prevent mixed-file errors"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of current address",
+        "SSN verification"
+      ],
+      "requested_actions": [
+        "Update legal name, current address, and DOB to match government records",
+        "Remove erroneous variations"
+      ],
+      "prohibited_claims": [
+        "Do not request deletion of an accurate current legal address"
+      ],
+      "response_strategy": "Complete personal-info cleanup before or alongside R1 tradeline disputes.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: REQUEST TO CORRECT INACCURATE PERSONAL IDENTIFYING INFORMATION (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nPlease update my consumer credit file to remove inaccurate name variations, erroneous addresses, and outdated identifying entries so my file matches my official identification records.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B01_R1",
+      "template_name": "B01 — Incorrect Late Payment Notation (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Incorrect Late Payment",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Specific 30/60/90-day late payment mark is inaccurate, inconsistent across bureaus, or unsubstantiated"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Specific month/late-count inaccuracy",
+        "Cross-bureau payment-history discrepancy if present"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Payment receipts/statements if available",
+        "ID/Address"
+      ],
+      "requested_actions": [
+        "Reinvestigate specific late-payment month(s) and status codes",
+        "Correct or remove unverified late marks"
+      ],
+      "prohibited_claims": [
+        "Do not claim payment was made on time unless supported by documentation or consumer confirmation",
+        "Never cite another bureau that agrees on the same late payment"
+      ],
+      "response_strategy": "If verified, request MOV (§611(a)(7)) and submit payment statements directly to furnisher.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE LATE PAYMENT NOTATION (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the late-payment notation(s) reported on the account below, which do not accurately reflect the verifiable payment history.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B02_R1",
+      "template_name": "B02 — Payment Made But Not Credited (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Uncredited Payment",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Consumer has documented proof or confirmed statement that a payment was made and not credited"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "lastPaymentDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Payment tendered and not reflected in balance/payment history"
+      ],
+      "evidence_requirements": [
+        "Bank statement / payment confirmation / canceled check (REQUIRED to assert payment made)",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Forward payment proof to furnisher under §1681i(a)(2)",
+        "Update payment history and balance accordingly"
+      ],
+      "prohibited_claims": [
+        "STOP and flag missing info if no payment proof or consumer confirmation exists"
+      ],
+      "response_strategy": "Also send PRO_FURN_DIRECT with payment confirmation directly to the furnisher.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF PAYMENT MADE AND NOT CREDITED TO ACCOUNT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the payment history and balance reported on the account below because a payment tendered on this account has not been accurately credited in the reported history.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B03_R1",
+      "template_name": "B03 — Payment Misapplied by Furnisher (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Misapplied Payment",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Payment was applied to wrong period, wrong sub-account, or caused artificial past-due/late reporting"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Misapplication of payment resulting in erroneous delinquency/past-due notation"
+      ],
+      "evidence_requirements": [
+        "Payment receipt / billing statement",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate payment posting and correct erroneous late/past-due entries"
+      ],
+      "prohibited_claims": [
+        "Do not assert misapplication without factual basis from statements or consumer record"
+      ],
+      "response_strategy": "Pair with direct furnisher dispute under 12 CFR §1022.43 if accounting ledger is needed.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF MISAPPLIED PAYMENT CAUSING INACCURATE REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the accuracy of the payment history and past-due reporting on the account below due to a misapplied payment that created inaccurate delinquency entries.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B04_R1",
+      "template_name": "B04 — Inconsistent Monthly Payment History (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Inconsistent Payment History",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Payment grid contains contradictory progression (e.g. jumping 0 to 90 days) or conflicts with status/DLA"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Internal chronological inconsistency in monthly payment grid",
+        "Cross-bureau payment-grid conflict"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt showing conflicting monthly payment grid"
+      ],
+      "requested_actions": [
+        "Audit monthly payment progression with furnisher",
+        "Correct or remove inconsistent payment entries"
+      ],
+      "prohibited_claims": [
+        "Do not confuse Last Reported or Last Verified with Date of Last Activity (DLA)"
+      ],
+      "response_strategy": "Escalate to R2 MOV if bureau replies 'Verified' without resolving the chronological impossibility.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INTERNALLY INCONSISTENT PAYMENT HISTORY (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nI dispute the monthly payment history reported for the account below because the reported delinquency progression and activity dates contain verifiable inconsistencies.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B05_R1",
+      "template_name": "B05 — Current Account Inaccurately Reported Delinquent (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Current Account Reported Delinquent",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Account is current/paid as agreed yet carries an active delinquent or past-due status"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Contradiction between current standing and delinquent status notation"
+      ],
+      "evidence_requirements": [
+        "Current billing statement showing $0 past due",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Update account status to Current / Paid as Agreed and remove erroneous past-due amount"
+      ],
+      "prohibited_claims": [
+        "Do not request full deletion of a positive open account — request correction of the erroneous delinquency only"
+      ],
+      "response_strategy": "Preserve positive tradeline age; demand targeted correction of status field only.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF CURRENT ACCOUNT INACCURATELY REPORTED AS DELINQUENT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the inaccurate delinquent status reported on the account below, which is in current standing and should not reflect an active delinquency or past-due status.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B06_R1",
+      "template_name": "B06 — Derogatory Payment History Reported After Account Closure (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Post-Closure Payment History",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "New late-payment notations appear in months after the verified account closure/zero-balance date"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dateClosed",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Chronological impossibility of new monthly delinquencies after closure with $0 balance"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt showing closure date and post-closure late marks",
+        "Closure confirmation if available"
+      ],
+      "requested_actions": [
+        "Remove all post-closure delinquency notations",
+        "Align payment history with verified closure date"
+      ],
+      "prohibited_claims": [
+        "Do not assume a routine 'Last Reported' update after closure is itself a new delinquency unless a late code was added"
+      ],
+      "response_strategy": "Cite exact closure date vs post-closure late month in R2 if not corrected.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF DEROGATORY PAYMENT HISTORY REPORTED AFTER ACCOUNT CLOSURE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the reporting of monthly delinquency notations after the date this account was closed, which renders the payment history inaccurate and misleading.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_B07_R1",
+      "template_name": "B07 — Erroneous Payment Status Codes (R1 CRA)",
+      "dispute_category": "B_PAYMENT_HISTORY",
+      "dispute_subcategory": "Incorrect Payment Codes",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Payment status code conflicts with reported balance, closed status, or paid/settled standing"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Conflict between payment status code and actual account condition"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate and correct erroneous payment status codes"
+      ],
+      "prohibited_claims": [
+        "Never refer to Metro 2 as a federal law (industry technical standard only)"
+      ],
+      "response_strategy": "Focus strictly on factual accuracy under FCRA §611.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE PAYMENT STATUS CODES (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the inaccurate payment status code(s) reported on the account below, which conflict with the verified account balance and standing.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C01_R1",
+      "template_name": "C01 — Incorrect Account Balance (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Incorrect Balance",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Reported balance is mathematically inaccurate or conflicts across bureaus"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Exact reported balance vs verified/conflicting balance"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Recent account statement if available"
+      ],
+      "requested_actions": [
+        "Verify exact balance with furnisher and correct Reported Balance field"
+      ],
+      "prohibited_claims": [
+        "Do not mix unrelated fields when disputing balance alone"
+      ],
+      "response_strategy": "If verified without itemization, send PRO_FURN_DIRECT requesting accounting verification.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE ACCOUNT BALANCE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the account balance reported on my consumer credit file for the account listed below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C02_R1",
+      "template_name": "C02 — Incorrect Past-Due Amount (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Incorrect Past Due",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Past-due amount is overstated, reported on a $0/paid/transferred account, or conflicts with status"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "pastDue"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Inaccurate past-due balance field"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Account statement showing $0 past due if available"
+      ],
+      "requested_actions": [
+        "Correct Past Due field to $0 or verified accurate amount"
+      ],
+      "prohibited_claims": [
+        "Do not claim past-due is wrong without identifying the exact reported figure"
+      ],
+      "response_strategy": "Especially effective when a charged-off/sold or paid account still shows an active past-due amount.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE PAST-DUE AMOUNT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the past-due amount reported for the account below, which does not accurately reflect the current obligation or account standing.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C03_R1",
+      "template_name": "C03 — Paid Account Still Showing Balance Owed (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Paid Account With Balance",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Account is paid in full or settled, yet still reports a positive balance owed"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Account satisfied/paid in full must reflect $0 balance"
+      ],
+      "evidence_requirements": [
+        "Paid-in-full letter / settlement release / zero-balance statement",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Update Balance and Past Due to $0 and Status to Paid/Settled"
+      ],
+      "prohibited_claims": [
+        "Do not assert account was paid unless reflected in report or enclosed documentation"
+      ],
+      "response_strategy": "Enclose paid-in-full letter; if not updated in 30 days, file direct furnisher dispute + CFPB complaint.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF PAID ACCOUNT INACCURATELY SHOWING BALANCE OWED (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the balance reported on the account below because this obligation has been satisfied, yet my credit file continues to report an unpaid balance.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C04_R1",
+      "template_name": "C04 — Duplicate Account Reporting (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Duplicate Accounts",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Same obligation reported twice on the same bureau file (or original creditor + collector both reporting active balance)"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Double-counting of a single obligation artificially inflating debt and derogatory impact"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt identifying both duplicate tradelines"
+      ],
+      "requested_actions": [
+        "Remove duplicate tradeline or zero out transferred original-creditor balance"
+      ],
+      "prohibited_claims": [
+        "Do not claim two genuinely separate credit cards from the same bank are duplicates"
+      ],
+      "response_strategy": "Identify both account numbers, opening dates, and matching balances side by side.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF DUPLICATE ACCOUNT REPORTING (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nMy consumer credit file reports the same underlying obligation more than once, causing inaccurate double-counting of my debt and derogatory history.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C05_R1",
+      "template_name": "C05 — Closed Account Inaccurately Reported Open (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Closed Account Reported Open",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Account is closed yet reported with Open status"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Inaccurate Open status on a closed account"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Closure notice if available"
+      ],
+      "requested_actions": [
+        "Update Account Status to Closed with accurate Date Closed"
+      ],
+      "prohibited_claims": [
+        "Do not mix balance or payment history claims unless those fields are also inaccurate"
+      ],
+      "response_strategy": "Targeted status correction under §611.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF CLOSED ACCOUNT INACCURATELY REPORTED AS OPEN (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the account status reported for the account below, which is closed yet continues to be reported as Open on my consumer credit file.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C06_R1",
+      "template_name": "C06 — Open Account Inaccurately Reported Closed (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Open Account Reported Closed",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Active open account is erroneously reported as Closed"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Active open tradeline misreported as closed, distorting credit utilization and available credit"
+      ],
+      "evidence_requirements": [
+        "Recent active account statement",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Correct Account Status to Open and remove erroneous Date Closed"
+      ],
+      "prohibited_claims": [
+        "NEVER request deletion of an active positive account"
+      ],
+      "response_strategy": "Targeted status update preserving tradeline.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF ACTIVE OPEN ACCOUNT INACCURATELY REPORTED AS CLOSED (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the inaccurate Closed status reported on the active account below, which remains open and in active use.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C07_R1",
+      "template_name": "C07 — Inaccurate Charge-Off Reporting (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Incorrect Charge-Off",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "Original creditor charge-off has inaccurate balance, sold/transferred balance > $0, missing/conflicting DOFD, or conflicting status/dates"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Itemized charge-off field discrepancies (status, balance, DOFD, DLA, transferred standing)"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts across bureaus",
+        "ID/Address verification"
+      ],
+      "requested_actions": [
+        "Reinvestigate each itemized charge-off field",
+        "Correct with verification or delete under §1681i(a)(5)(A)"
+      ],
+      "prohibited_claims": [
+        "Never use FDCPA §809 against an original creditor or CRA",
+        "Do not assert Metro 2 as federal law"
+      ],
+      "response_strategy": "If sold/transferred to collector while still showing balance, demand $0 balance on original creditor tradeline.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: FORMAL DISPUTE OF INACCURATE CHARGE-OFF ACCOUNT REPORTING (15 U.S.C. §§ 1681i, 1681c(c))\n\nTo Whom It May Concern:\n\nI formally dispute the accuracy and completeness of the {{CREDITOR_NAME}} tradeline identified below, specifically its reported account dates, delinquency counters, monthly payment history, and charge-off chronology.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C08_R1",
+      "template_name": "C08 — Repossession Reporting Inaccuracy (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Repossession",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))"
+      ],
+      "factual_conditions": [
+        "Vehicle/collateral repossession reported with inaccurate status, sale/credit accounting, DOFD, or voluntary surrender misclassified"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Inaccurate repossession status, uncredited auction proceeds, or missing/incorrect DOFD"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Repossession/sale accounting notices if available"
+      ],
+      "requested_actions": [
+        "Verify repossession status, sale-proceeds credit, and DOFD",
+        "Correct or delete unverified entries"
+      ],
+      "prohibited_claims": [
+        "Do not invent state UCC notice violations unless documented in the file"
+      ],
+      "response_strategy": "If post-sale accounting is missing, follow up with Direct Furnisher Dispute (PRO_FURN_DIRECT).",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE REPOSSESSION ACCOUNT REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the accuracy and completeness of the repossession tradeline listed below, including its reported status, post-disposition balance, and delinquency dates.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_C09_R1",
+      "template_name": "C09 — Inaccurate Deficiency Balance Reporting (R1 CRA)",
+      "dispute_category": "C_BALANCES_STATUSES",
+      "dispute_subcategory": "Deficiency Balance",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Post-repossession or post-foreclosure deficiency balance is unverified, inflated, or waived/settled"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Unverified deficiency calculation following collateral sale or waiver"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Disposition/deficiency notice or waiver if available"
+      ],
+      "requested_actions": [
+        "Verify itemized deficiency calculation with furnisher",
+        "Correct or delete unverified deficiency balance"
+      ],
+      "prohibited_claims": [
+        "Do not claim deficiency was waived unless documentation confirms waiver"
+      ],
+      "response_strategy": "Cross-check against collateral sale accounting via direct furnisher dispute.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE DEFICIENCY BALANCE REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the deficiency balance reported on the account below because the reported figure is not substantiated by an accurate post-disposition accounting.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D01_R1",
+      "template_name": "D01 — Inaccurate or Missing Date of First Delinquency / DOFD (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "DOFD Error",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "Delinquent/charge-off/collection account has wrong or omitted DOFD"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Mandatory statutory anchor of 7-year reporting period under §605(c) and §623(a)(5)"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts",
+        "Prior statements showing original delinquency date if available"
+      ],
+      "requested_actions": [
+        "Verify and report accurate original DOFD",
+        "Delete tradeline if lawful DOFD cannot be verified"
+      ],
+      "prohibited_claims": [
+        "NEVER invoke DOFD on an open current account with no delinquency"
+      ],
+      "response_strategy": "Compare DOFD across bureaus and prior reports to detect re-aging.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE OR OMITTED DATE OF FIRST DELINQUENCY — DOFD (15 U.S.C. §§ 1681c(c), 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the Date of First Delinquency (DOFD) reported or omitted on the derogatory account below, as an accurate DOFD is essential to enforce the statutory reporting period.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D02_R1",
+      "template_name": "D02 — Suspected Re-Aging of Delinquent Account (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Possible Re-Aging",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "DOFD or delinquency start date was moved forward after charge-off, transfer, or sale to a collector"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dofd",
+        "dla"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Advancement of DOFD improperly extends statutory 7-year reporting period"
+      ],
+      "evidence_requirements": [
+        "Earlier credit report showing older DOFD",
+        "Current credit report showing later DOFD"
+      ],
+      "requested_actions": [
+        "Restore original DOFD or delete re-aged tradeline immediately"
+      ],
+      "prohibited_claims": [
+        "Do not confuse a recent 'Last Reported' date with unlawful re-aging of the DOFD"
+      ],
+      "response_strategy": "If bureau fails to correct documented re-aging, escalate directly to CFPB.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF UNLAWFUL RE-AGING OF DELINQUENCY DATE (15 U.S.C. §§ 1681c(c), 1681i)\n\nTo Whom It May Concern:\n\nI dispute the delinquency date reported on the account below because the Date of First Delinquency appears to have been improperly advanced (re-aged), unlawfully extending the permissible reporting period.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D03_R1",
+      "template_name": "D03 — Inaccurate Date of Last Activity / DLA (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "DLA Error",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Reported Date of Last Activity (DLA) conflicts with actual account activity or differs materially across bureaus"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dla"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Specific DLA discrepancy distinct from Last Reported date"
+      ],
+      "evidence_requirements": [
+        "Three-bureau credit report excerpts"
+      ],
+      "requested_actions": [
+        "Verify actual Date of Last Activity and correct DLA field"
+      ],
+      "prohibited_claims": [
+        "NEVER confuse DLA with Last Reported or Last Verified",
+        "Ignore day-01 month normalization differences"
+      ],
+      "response_strategy": "Highlight exact DLA discrepancy across bureaus.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE DATE OF LAST ACTIVITY — DLA (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the Date of Last Activity (DLA) reported for the account below, which conflicts with verified account records and/or other bureau reporting.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D04_R1",
+      "template_name": "D04 — Inaccurate Date of Last Payment (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Date of Last Payment",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Date of Last Payment is wrong or conflicts across bureaus"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "lastPaymentDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Specific Date of Last Payment discrepancy"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts",
+        "Payment confirmation if available"
+      ],
+      "requested_actions": [
+        "Verify and correct Date of Last Payment"
+      ],
+      "prohibited_claims": [
+        "Ignore day-01 month normalization differences"
+      ],
+      "response_strategy": "Pair with payment receipt if available.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE DATE OF LAST PAYMENT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the Date of Last Payment reported on my consumer credit file for the account identified below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D05_R1",
+      "template_name": "D05 — Inaccurate Date Opened (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Date Opened",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Date Opened is wrong (not merely day-01 normalization) and distorts account age or attribution"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dateOpened"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Material Date Opened discrepancy affecting account age/attribution"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts",
+        "Original account opening notice if available"
+      ],
+      "requested_actions": [
+        "Verify and correct Date Opened"
+      ],
+      "prohibited_claims": [
+        "Ignore day-01 month normalization (e.g. 04/01/2023 vs 04/13/2023)"
+      ],
+      "response_strategy": "Ensure opening date discrepancy is material (different month or year).",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE ACCOUNT DATE OPENED (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the Date Opened reported for the account below because it does not match the actual origination date of the account.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D06_R1",
+      "template_name": "D06 — Inaccurate Date Closed (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Date Closed",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Date Closed is missing on a closed account or differs materially across bureaus"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dateClosed"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Material Date Closed discrepancy"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts",
+        "Account closure notice if available"
+      ],
+      "requested_actions": [
+        "Verify and update Date Closed field"
+      ],
+      "prohibited_claims": [
+        "Ignore day-01 month normalization differences"
+      ],
+      "response_strategy": "Focus specifically on the closure date field.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE ACCOUNT CLOSURE DATE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the Date Closed reported (or omitted) on the closed account below, which conflicts with verified closure records and/or other bureau reporting.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D07_R1",
+      "template_name": "D07 — Last Reported Date Inaccuracy (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Last Reported",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Last Reported date is stale on an updated/paid account or causes misleading active-delinquency appearance"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "lastReported"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Clarification that Last Reported is distinct from DLA/DOFD; request accurate current reporting"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Verify current furnisher reporting cycle and correct stale/erroneous Last Reported entry"
+      ],
+      "prohibited_claims": [
+        "NEVER confuse Last Reported with Date of Last Activity (DLA) or DOFD"
+      ],
+      "response_strategy": "Use when stale Last Reported date hides a recent payoff or status change.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE OR STALE LAST REPORTED DATE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the Last Reported date and associated stale reporting on the account below, which fails to reflect the account's current verified standing.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D08_R1",
+      "template_name": "D08 — Last Verified Date Discrepancy (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Last Verified",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Last Verified date inaccurately implies recent verification without addressing documented errors"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "lastVerified"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Clarification that Last Verified is not consumer account activity; request substantive verification of underlying fields"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Conduct substantive reinvestigation of underlying disputed fields rather than automated date refresh"
+      ],
+      "prohibited_claims": [
+        "NEVER claim Last Verified equals account activity or payment activity"
+      ],
+      "response_strategy": "Pair with Method of Verification (§611(a)(7)) if automated e-OSCAR verification recurs.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF UNSUBSTANTIATED LAST VERIFIED DATE & UNDERLYING INACCURACIES (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the unsubstantiated verification notation and underlying factual inaccuracies on the account listed below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_D09_R1",
+      "template_name": "D09 — Obsolete Negative Information Past Statutory Period §605(a) (R1 CRA)",
+      "dispute_category": "D_DATES_OBSOLESCENCE",
+      "dispute_subcategory": "Obsolete Negative Information",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Derogatory tradeline exceeds 7 years (+180 days from DOFD) or bankruptcy exceeds 10 years"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dofd"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Expiration of statutory reporting period under 15 U.S.C. §1681c(a), (c)"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt showing DOFD / age",
+        "Prior report confirming original DOFD if available"
+      ],
+      "requested_actions": [
+        "Immediately delete obsolete derogatory tradeline under 15 U.S.C. §1681c(a)"
+      ],
+      "prohibited_claims": [
+        "Do not invoke §605(a) unless DOFD/delinquency timeline actually exceeds 7 years (or 10 years for bankruptcy)"
+      ],
+      "response_strategy": "Statutory obsolescence requires immediate deletion; escalate to CFPB if retained.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DEMAND FOR DELETION OF OBSOLETE NEGATIVE INFORMATION (15 U.S.C. §§ 1681c(a), 1681i)\n\nTo Whom It May Concern:\n\nI formally demand the deletion of the obsolete negative item listed below, which has exceeded the maximum reporting period permitted by federal law.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E01_R1",
+      "template_name": "E01 — Unrecognized Collection Account (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Unrecognized Collection",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))"
+      ],
+      "factual_conditions": [
+        "Third-party collection agency account not recognized by consumer"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Unrecognized collection attribution, missing original creditor/DOFD verification"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate collection attribution, ownership, balance, and DOFD",
+        "Delete if unverifiable"
+      ],
+      "prohibited_claims": [
+        "Do not cite FDCPA §809 to a CRA — use FCRA §611 for CRAs and PRO_E07_DC for debt collectors"
+      ],
+      "response_strategy": "Simultaneously send PRO_E07_DC (FDCPA §809 validation) to the debt collector if within 30-day window.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: FORMAL DISPUTE OF UNRECOGNIZED COLLECTION ACCOUNT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the third-party collection account listed below, which I do not recognize as a valid obligation owed by me.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E02_R1",
+      "template_name": "E02 — Paid Collection Inaccurately Reported (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Paid Collection",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Collection was paid or settled, yet still reports unpaid status or balance > $0"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Paid/settled collection must report $0 balance and accurate paid/settled status"
+      ],
+      "evidence_requirements": [
+        "Payment receipt / settlement confirmation",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Update balance to $0 and status to Paid/Settled (or delete if collector agreed in writing)"
+      ],
+      "prohibited_claims": [
+        "Do not claim pay-for-delete agreement unless documented in writing"
+      ],
+      "response_strategy": "Enclose proof of payment/settlement.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF PAID COLLECTION INACCURATELY REPORTED WITH BALANCE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the reporting of the collection account below because this account has been paid/settled, yet it continues to appear with an inaccurate unpaid status and/or balance.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E03_R1",
+      "template_name": "E03 — Duplicate Collection Account (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Duplicate Collection",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Same debt reported by two collection agencies simultaneously or duplicated by the same agency"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Two collection tradelines cannot simultaneously report active collection balances for one debt"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt identifying both duplicate collection entries"
+      ],
+      "requested_actions": [
+        "Delete duplicate collection tradeline"
+      ],
+      "prohibited_claims": [
+        "Verify both entries reference the same underlying original debt"
+      ],
+      "response_strategy": "List both collector names, account numbers, and original creditor side by side.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF DUPLICATE COLLECTION ACCOUNT REPORTING (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nI dispute the duplicate collection entries listed below, which report the same underlying debt more than once on my consumer credit file.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E04_R1",
+      "template_name": "E04 — Collection Balance Discrepancy (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Collection Balance Error",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Collection balance is inflated, unitemized, or conflicts across bureaus"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Reported collection balance does not match verified principal/interest/fees or conflicts across bureaus"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts",
+        "Collection letter showing different balance if available"
+      ],
+      "requested_actions": [
+        "Verify itemized balance with collector",
+        "Correct or delete unverified balance"
+      ],
+      "prohibited_claims": [
+        "Do not invoke FDCPA §809 to a CRA"
+      ],
+      "response_strategy": "Highlight exact dollar differences across bureaus or notices.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE COLLECTION BALANCE (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the dollar balance reported on the collection account below, which is inaccurate and inconsistent with verifiable records.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E05_R1",
+      "template_name": "E05 — Collection With Incorrect Original Creditor (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Incorrect Original Creditor",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Collection omits or misstates the original creditor name"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Inaccurate or missing original creditor prevents consumer identification and verification of the debt"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Verify accurate original creditor attribution or delete unverifiable collection"
+      ],
+      "prohibited_claims": [
+        "Do not assume HIPAA violation automatically unless medical details are improperly disclosed"
+      ],
+      "response_strategy": "Challenge attribution and chain of assignment.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF COLLECTION ACCOUNT WITH INCORRECT ORIGINAL CREDITOR (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the collection tradeline below because the original creditor attribution is inaccurate or incomplete, preventing accurate identification of the alleged obligation.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E06_R1",
+      "template_name": "E06 — Collection With Inaccurate DOFD (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Collection DOFD Error",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))",
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "Collection agency uses its placement/assignment date instead of original creditor DOFD"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dofd"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Collection placement date cannot replace original creditor DOFD under §605(c) and §623(a)(5)"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpts comparing original creditor DOFD vs collection dates"
+      ],
+      "requested_actions": [
+        "Correct DOFD to original creditor's delinquency commencement date or delete if expired/unverifiable"
+      ],
+      "prohibited_claims": [
+        "Do not confuse Date Opened (assignment date) with DOFD unless the collector reported assignment date AS the DOFD"
+      ],
+      "response_strategy": "Strong statutory violation if collector overwrote original DOFD.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE COLLECTION DOFD (15 U.S.C. §§ 1681c(c), 1681i)\n\nTo Whom It May Concern:\n\nI dispute the Date of First Delinquency (DOFD) reported or omitted on the collection account below, which must reflect the original creditor's delinquency commencement date rather than the collection placement date.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E07_DC",
+      "template_name": "E07 — Debt Validation Request to Debt Collector — FDCPA §809",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Debt Validation",
+      "target_entity": "DEBT_COLLECTOR",
+      "dispute_round": 0,
+      "applicable_laws": [
+        "FDCPA § 809 (15 U.S.C. § 1692g)",
+        "FDCPA § 807(8) (15 U.S.C. § 1692e(8))"
+      ],
+      "factual_conditions": [
+        "Addressed ONLY to a third-party debt collector",
+        "Consumer disputes validity or amount of alleged debt"
+      ],
+      "required_fields": [
+        "creditorName",
+        "creditorAddress",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Statutory debt validation under 15 U.S.C. §1692g(b)",
+        "Duty to report account as disputed under 15 U.S.C. §1692e(8)"
+      ],
+      "evidence_requirements": [
+        "Copy of collection notice or credit report excerpt"
+      ],
+      "requested_actions": [
+        "Provide written verification of debt and name/address of original creditor",
+        "Cease collection of disputed portion until validation is mailed (if within 30-day window)",
+        "Mark account as disputed if reported to CRAs"
+      ],
+      "prohibited_claims": [
+        "NEVER send FDCPA §809 to a CRA or original bank",
+        "Do not demand documents beyond what §1692g requires as if legally mandated"
+      ],
+      "response_strategy": "Send via certified mail; if collector continues reporting without dispute flag, document FDCPA §807(8) violation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: WRITTEN DISPUTE AND REQUEST FOR DEBT VALIDATION (15 U.S.C. §§ 1692g, 1692e(8))\n\nTo Whom It May Concern:\n\nI am writing in response to your collection reporting/communication regarding the alleged account listed below. I formally dispute this alleged debt in its entirety (or the disputed balance) and request written validation.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_E08_R1",
+      "template_name": "E08 — Collection Reported After Settlement or Resolution (R1 CRA)",
+      "dispute_category": "E_COLLECTIONS",
+      "dispute_subcategory": "Collection After Settlement",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Account was settled/resolved in writing yet collection continues reporting open balance or active collection"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Written settlement/resolution bars continued reporting of unpaid balance"
+      ],
+      "evidence_requirements": [
+        "Executed settlement agreement & proof of payment",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Update balance to $0 and status to Settled/Resolved (or delete per written terms)"
+      ],
+      "prohibited_claims": [
+        "Do not claim settlement exists unless documented in client records"
+      ],
+      "response_strategy": "Enclose settlement agreement; send copy to collector under PRO_DC_DISPUTE.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF COLLECTION CONTINUED AFTER SETTLEMENT/RESOLUTION (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the continued reporting of an unpaid collection balance on the account below, which was resolved pursuant to a completed settlement agreement.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F01_R1",
+      "template_name": "F01 — Medical Debt Reporting Inaccuracy (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Medical Debt",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))"
+      ],
+      "factual_conditions": [
+        "Medical collection was paid by insurance/consumer, billed in error, under $500/paid under bureau medical reporting policies, or has inaccurate balance/DOFD"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Inaccurate medical collection balance, insurance coverage/payment, or reporting eligibility"
+      ],
+      "evidence_requirements": [
+        "Insurance EOB / payment receipt if available",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate medical billing accuracy, insurance payments, and balance",
+        "Update or delete inaccurate/paid medical collection"
+      ],
+      "prohibited_claims": [
+        "Do not fabricate HIPAA violations; focus on FCRA §611 factual accuracy and insurance/payment verification"
+      ],
+      "response_strategy": "Include Explanation of Benefits (EOB) whenever insurance paid or adjusted the bill.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE MEDICAL DEBT COLLECTION REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the medical collection account listed below due to inaccurate balance, billing/insurance payment discrepancies, and/or unverifiable reporting.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F02_R1",
+      "template_name": "F02 — Student Loan Reporting Inaccuracy (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Student Loans",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Student loan reports erroneous late payments during deferment/forbearance, duplicate servicer transfers, or wrong balance/status"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Erroneous delinquency during approved deferment/forbearance or servicer-transfer duplication"
+      ],
+      "evidence_requirements": [
+        "Servicer deferment/forbearance or transfer notice if available",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Correct payment status during deferment/forbearance or remove duplicate servicer tradeline"
+      ],
+      "prohibited_claims": [
+        "NEVER dispute an open current student loan in good standing with 0 lates"
+      ],
+      "response_strategy": "Distinguish each loan group by exact account suffix so active positive loans are preserved.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE STUDENT LOAN REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the inaccurate reporting on the specific student loan tradeline(s) listed below regarding payment status, deferment/forbearance periods, servicer transfer balance, and/or dates.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F03_R1",
+      "template_name": "F03 — Bankruptcy Inclusion / Discharge Reporting Error (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Bankruptcy",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 605(a), (c) (15 U.S.C. § 1681c(a), (c))"
+      ],
+      "factual_conditions": [
+        "Discharged account still reports balance > $0, active past due, or post-filing late payments; or public record dates/chapter inaccurate"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Discharged debt must report $0 balance, $0 past due, and Included in Bankruptcy status"
+      ],
+      "evidence_requirements": [
+        "Bankruptcy Discharge Order & Schedule",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Update discharged tradeline to $0 balance, $0 past due, Included in Bankruptcy, and remove post-petition delinquencies"
+      ],
+      "prohibited_claims": [
+        "Do not demand deletion of an accurate bankruptcy filing that is within the 10-year §605(a) period unless factually inaccurate"
+      ],
+      "response_strategy": "Always enclose discharge order and relevant creditor schedule.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE BANKRUPTCY / DISCHARGED ACCOUNT REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI dispute the reporting of the account/public record listed below because it fails to accurately reflect my bankruptcy discharge (showing an erroneous balance, past-due amount, or post-petition delinquency).\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F04_R1",
+      "template_name": "F04 — Auto Loan Reporting Inaccuracy (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Auto Loans",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Auto loan has inaccurate payoff/trade-in balance, GAP/insurance credit not applied, or erroneous late payments"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "balance",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Auto loan payoff, trade-in, GAP adjustment, or payment-history discrepancy"
+      ],
+      "evidence_requirements": [
+        "Payoff confirmation / dealer trade-in receipt / GAP letter if available",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Verify auto loan payoff/payment ledger and correct inaccurate balance or status"
+      ],
+      "prohibited_claims": [
+        "Do not dispute an open current auto loan in good standing"
+      ],
+      "response_strategy": "Enclose payoff or trade-in documentation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF INACCURATE AUTO LOAN REPORTING (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the inaccurate balance, payoff status, and/or payment history reported for the auto loan identified below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F05_R1",
+      "template_name": "F05 — Unsolicited Credit Card — TILA 15 U.S.C. §1642 (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Unsolicited Credit Card",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "TILA (15 U.S.C. § 1642) & Reg Z (12 C.F.R. § 1026.12(a))",
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Credit card was issued/opened without consumer request or application (not a renewal/substitution)"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "dateOpened"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Issuance of unsolicited credit card prohibited under TILA 15 U.S.C. §1642 and Reg Z 12 CFR §1026.12(a)"
+      ],
+      "evidence_requirements": [
+        "Government ID",
+        "Proof of address",
+        "Credit report excerpt"
+      ],
+      "requested_actions": [
+        "Verify valid consumer application/request",
+        "Delete tradeline if issued without request"
+      ],
+      "prohibited_claims": [
+        "Do not use for renewals or replacement cards of an accepted credit card"
+      ],
+      "response_strategy": "Also notify the card issuer directly under PRO_FURN_DIRECT.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF UNSOLICITED CREDIT CARD ACCOUNT (15 U.S.C. §§ 1642, 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the credit card tradeline listed below because I never applied for, requested, or accepted this credit card account.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F06_FURN",
+      "template_name": "F06 — Unauthorized Charges / Billing Error — FCBA 15 U.S.C. §1666 (Direct Furnisher)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Fraud & Unauthorized Transactions (FCBA)",
+      "target_entity": "FURNISHER",
+      "dispute_round": 0,
+      "applicable_laws": [
+        "Fair Credit Billing Act (15 U.S.C. § 1666) & Reg Z (12 C.F.R. § 1026.13)",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "Open-end credit card billing error or unauthorized transaction",
+        "Sent to card issuer's billing-inquiries address within 60 days of statement"
+      ],
+      "required_fields": [
+        "creditorName",
+        "creditorAddress",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Written billing-error notice under FCBA 15 U.S.C. §1666 & Reg Z 12 CFR §1026.13",
+        "Prohibition on adverse credit reporting of disputed billing amount while investigation is pending"
+      ],
+      "evidence_requirements": [
+        "Copy of billing statement identifying exact transaction date & dollar amount"
+      ],
+      "requested_actions": [
+        "Acknowledge notice within 30 days",
+        "Resolve billing error within 2 billing cycles (max 90 days)",
+        "Refrain from reporting disputed amount as delinquent during investigation"
+      ],
+      "prohibited_claims": [
+        "Do not send FCBA §1666 to a CRA — applies ONLY to open-end credit card issuers"
+      ],
+      "response_strategy": "Verify 60-day statement deadline; if past 60 days, use PRO_FURN_DIRECT (Reg V).",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: WRITTEN BILLING ERROR & UNAUTHORIZED TRANSACTION NOTICE (15 U.S.C. § 1666; 12 C.F.R. § 1026.13)\n\nTo Whom It May Concern:\n\nI am writing to provide formal written notice of a billing error / unauthorized transaction appearing on my periodic billing statement for the open-end credit account identified below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_F07_R1",
+      "template_name": "F07 — Cross-Bureau Contradictory Reporting (R1 CRA)",
+      "dispute_category": "F_SPECIAL_CASES",
+      "dispute_subcategory": "Contradictory Across 3 Bureaus",
+      "target_entity": "CRA",
+      "dispute_round": 1,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Same account (same account number/same report) shows material factual contradictions across Equifax, Experian, and TransUnion"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "statusText"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Itemized side-by-side factual contradictions across bureaus without presuming which bureau is right"
+      ],
+      "evidence_requirements": [
+        "Three-bureau credit report excerpts"
+      ],
+      "requested_actions": [
+        "Reinvestigate conflicting fields directly with furnisher",
+        "Correct inaccurate fields or delete if furnisher cannot substantiate accurate data"
+      ],
+      "prohibited_claims": [
+        "Do not assume a cross-bureau difference automatically proves which bureau is wrong — demand verification of the true factual record",
+        "Ignore day-01 month normalization"
+      ],
+      "response_strategy": "Send corresponding targeted letters to each bureau reporting conflicting figures.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: DISPUTE OF CONTRADICTORY CROSS-BUREAU ACCOUNT REPORTING (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nI formally dispute the account listed below because the reported status, dates, and/or balance on your file materially contradict the reporting of the exact same account on other national consumer reporting agencies.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_VERIFIED",
+      "template_name": "R2-01 — Follow-Up After Unsubstantiated 'Verified' Result (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — Verified Without Resolving Discrepancy",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))"
+      ],
+      "factual_conditions": [
+        "Prior R1 dispute completed",
+        "Bureau responded 'Verified' without correcting the specific documented error"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Automated verification failed to address specific factual discrepancy",
+        "Demand substantive reinvestigation beyond e-OSCAR parroting"
+      ],
+      "evidence_requirements": [
+        "Prior dispute letter & bureau response",
+        "Credit report excerpt",
+        "ID/Address"
+      ],
+      "requested_actions": [
+        "Conduct substantive reinvestigation reviewing all enclosed evidence",
+        "Correct or delete unverified fields"
+      ],
+      "prohibited_claims": [
+        "Do not repeat identical R1 boilerplate without referencing prior dispute date and unresolved error"
+      ],
+      "response_strategy": "Pair with Method of Verification request (§611(a)(7)).",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: SECOND-ROUND DISPUTE — INADEQUATE REINVESTIGATION OF PREVIOUSLY DISPUTED ACCOUNT (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nOn {{PREVIOUS_DISPUTE_DATE}}, I submitted a formal dispute regarding the account below. Your reinvestigation response ({{PREVIOUS_RESPONSE_DATE}}) marked the item as verified without addressing or resolving the specific factual discrepancy identified.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_MOV",
+      "template_name": "R2-02 — Formal Demand for Method of Verification §611(a)(7) (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — Method of Verification (MOV)",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Prior dispute was marked 'Verified'",
+        "Consumer requests statutory 15-day description of reinvestigation procedure"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Statutory right under 15 U.S.C. §1681i(a)(7) to procedure description + furnisher business name, address, and telephone number"
+      ],
+      "evidence_requirements": [
+        "Prior dispute notice & bureau verification response"
+      ],
+      "requested_actions": [
+        "Provide written description of reinvestigation procedure within 15 days under 15 U.S.C. §1681i(a)(7)"
+      ],
+      "prohibited_claims": [
+        "Do not claim §611(a)(7) requires CRA to produce signed original contracts — request the exact statutory items only"
+      ],
+      "response_strategy": "Track the 15-day statutory deadline strictly; noncompliance supports CFPB escalation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: FORMAL REQUEST FOR DESCRIPTION OF REINVESTIGATION PROCEDURE — METHOD OF VERIFICATION (15 U.S.C. § 1681i(a)(7))\n\nTo Whom It May Concern:\n\nFollowing your verification notice ({{PREVIOUS_RESPONSE_DATE}}) regarding my dispute dated {{PREVIOUS_DISPUTE_DATE}}, I hereby exercise my statutory right to obtain a written description of the procedure used to determine the accuracy and completeness of the disputed information.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_PARTIAL",
+      "template_name": "R2-03 — Partial Correction / Remaining Unresolved Errors (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — Partial Correction",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Bureau corrected one field in R1 but left other disputed fields inaccurate"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Acknowledge corrected items; isolate ONLY remaining unresolved errors (never re-dispute resolved items)"
+      ],
+      "evidence_requirements": [
+        "Prior bureau partial-correction notice",
+        "Updated credit report excerpt"
+      ],
+      "requested_actions": [
+        "Reinvestigate and correct ONLY the remaining unresolved fields"
+      ],
+      "prohibited_claims": [
+        "NEVER repeat arguments for fields already resolved satisfactorily"
+      ],
+      "response_strategy": "Keeps dispute narrow, credible, and resistant to frivolous determinations.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: SECOND-ROUND DISPUTE — REMAINING UNRESOLVED FIELDS AFTER PARTIAL CORRECTION (15 U.S.C. § 1681i)\n\nTo Whom It May Concern:\n\nThank you for updating portions of my file following my dispute dated {{PREVIOUS_DISPUTE_DATE}}. However, the specific field(s) itemized below remain inaccurate and unresolved.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_NO_RESPONSE",
+      "template_name": "R2-04 — Notice of Failure to Respond Within 30 Days (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — No Results Received",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "More than 30 days (+5 business days mailing) elapsed since R1 dispute with no written results received"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Statutory 30-day reinvestigation deadline under 15 U.S.C. §1681i(a)(1) & §1681i(a)(6) expired without written notice"
+      ],
+      "evidence_requirements": [
+        "Copy of prior dispute letter",
+        "Certified mail / delivery tracking proof"
+      ],
+      "requested_actions": [
+        "Immediately delete unverified items or provide overdue written reinvestigation results"
+      ],
+      "prohibited_claims": [
+        "Do not send before 35+ calendar days from confirmed delivery"
+      ],
+      "response_strategy": "Attach delivery confirmation; if ignored again, file CFPB complaint.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: NOTICE OF OVERDUE REINVESTIGATION RESULTS — STATUTORY DEADLINE EXCEEDED (15 U.S.C. § 1681i(a)(1), (a)(6))\n\nTo Whom It May Concern:\n\nMore than 30 days have elapsed since you received my formal dispute dated {{PREVIOUS_DISPUTE_DATE}}, yet I have not received written notice of the results of your reinvestigation.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_FRIVOLOUS",
+      "template_name": "R2-05 — Response to Improper 'Frivolous/Irrelevant' Notice (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — Frivolous Determination Challenge",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Bureau terminated R1 dispute as frivolous/irrelevant despite specific factual identification"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Consumer submitted individualized, non-frivolous dispute with specific facts and identity verification"
+      ],
+      "evidence_requirements": [
+        "Prior dispute letter",
+        "Bureau frivolous notice",
+        "Additional identifying/supporting records"
+      ],
+      "requested_actions": [
+        "Reopen and complete reasonable reinvestigation under 15 U.S.C. §1681i(a)(1)"
+      ],
+      "prohibited_claims": [
+        "Do not resubmit identical unedited text without addressing the bureau's stated reason under §1681i(a)(3)(C)"
+      ],
+      "response_strategy": "Directly answer every item the bureau claimed was missing.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: RESPONSE TO IMPROPER FRIVOLOUS DETERMINATION — RENEWED REINVESTIGATION DEMAND (15 U.S.C. § 1681i(a)(3))\n\nTo Whom It May Concern:\n\nI received your notice treating my dispute dated {{PREVIOUS_DISPUTE_DATE}} as frivolous or irrelevant. My dispute is individualized, submitted directly by me, identifies specific factual inaccuracies, and includes complete identity verification.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R2_NEW_EVIDENCE",
+      "template_name": "R2-06 — Submission of New Documentary Evidence (R2 CRA)",
+      "dispute_category": "G_ROUND2_FOLLOWUP",
+      "dispute_subcategory": "Round 2 — New Evidence",
+      "target_entity": "CRA",
+      "dispute_round": 2,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)"
+      ],
+      "factual_conditions": [
+        "Consumer obtained new documentary evidence (statement, release, EOB, correspondence) after R1"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "New material documentation requires fresh reinvestigation and mandatory forwarding under §1681i(a)(2)"
+      ],
+      "evidence_requirements": [
+        "Newly acquired supporting documents (MUST be enclosed)"
+      ],
+      "requested_actions": [
+        "Forward all newly enclosed documents to furnisher under §1681i(a)(2)",
+        "Update or delete tradeline based on documentary proof"
+      ],
+      "prohibited_claims": [
+        "NEVER claim new evidence is enclosed unless actual new documents are attached"
+      ],
+      "response_strategy": "Itemize each newly enclosed document by filename/date.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: SECOND-ROUND DISPUTE WITH NEW SUPPORTING DOCUMENTARY EVIDENCE (15 U.S.C. § 1681i(a)(2))\n\nTo Whom It May Concern:\n\nFollowing my prior dispute dated {{PREVIOUS_DISPUTE_DATE}}, I am submitting new documentary evidence that directly contradicts the information currently reported on my consumer credit file.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_R3_UNRESOLVED",
+      "template_name": "R3-01 — Final Pre-Escalation Notice for Persistent Unresolved Error (R3 CRA)",
+      "dispute_category": "H_ROUND3_ESCALATION",
+      "dispute_subcategory": "Round 3 — Unresolved Persistent Inaccuracy",
+      "target_entity": "CRA",
+      "dispute_round": 3,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+        "FCRA § 609 (15 U.S.C. § 1681g)"
+      ],
+      "factual_conditions": [
+        "Both R1 and R2 disputes failed to resolve a documented factual inaccuracy"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Chronological record of R1 and R2 failures",
+        "Continued reporting of documented inaccuracy violates §611 and §607(b)",
+        "Notice of intent to submit regulatory complaint (CFPB/FTC/State AG)"
+      ],
+      "evidence_requirements": [
+        "Complete R1 & R2 dispute trail, responses, and supporting records"
+      ],
+      "requested_actions": [
+        "Immediate supervisory review and correction/deletion",
+        "Full file disclosure of item sources under §609"
+      ],
+      "prohibited_claims": [
+        "No empty threats or fake litigation claims; keep strictly factual and professional"
+      ],
+      "response_strategy": "If unresolved after 15–30 days, compile PRO_ESCALATION_CFPB packet.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{BUREAU_NAME}}\n{{BUREAU_ADDRESS}}\n\nRE: THIRD-ROUND FINAL NOTICE — PERSISTENT UNRESOLVED CREDIT REPORTING INACCURACY (15 U.S.C. §§ 1681e(b), 1681i)\n\nTo Whom It May Concern:\n\nDespite two prior formal disputes (including {{PREVIOUS_DISPUTE_DATE}}) supported by documented facts, the inaccurate reporting itemized below remains uncorrected on my consumer credit file.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_ESCALATION_CFPB",
+      "template_name": "ESC-01 — Regulatory Complaint Preparation Summary (CFPB / State AG)",
+      "dispute_category": "H_ROUND3_ESCALATION",
+      "dispute_subcategory": "Regulatory Escalation Packet",
+      "target_entity": "REGULATOR",
+      "dispute_round": 3,
+      "applicable_laws": [
+        "FCRA § 611 (15 U.S.C. § 1681i)",
+        "FCRA § 607(b) (15 U.S.C. § 1681e(b))",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)"
+      ],
+      "factual_conditions": [
+        "Documented CRA and/or furnisher failure after prior written dispute rounds"
+      ],
+      "required_fields": [
+        "creditorName",
+        "accountNumber",
+        "previousDisputeDate"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Objective chronological summary of inaccuracy, prior written disputes, bureau/furnisher responses, and requested regulatory relief"
+      ],
+      "evidence_requirements": [
+        "R1/R2/R3 letters, certified mail receipts, bureau responses, credit reports, supporting docs"
+      ],
+      "requested_actions": [
+        "Request CFPB/agency review and company response requiring correction/deletion of verified inaccuracies"
+      ],
+      "prohibited_claims": [
+        "No exaggerated claims or unverified allegations — strictly chronological, document-backed facts"
+      ],
+      "response_strategy": "Submit via consumerfinance.gov/complaint with PDF attachments.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: FORMAL CONSUMER COMPLAINT SUMMARY — UNRESOLVED CREDIT REPORTING INACCURACY (FCRA)\n\nTo Whom It May Concern:\n\nI am submitting this structured factual complaint summary documenting persistent credit reporting inaccuracies that remain unresolved despite prior written disputes under federal law.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_FURN_DIRECT",
+      "template_name": "FURN-01 — Direct Furnisher Dispute — FCRA §623(a)(8) & Reg V 12 CFR §1022.43",
+      "dispute_category": "I_DIRECT_FURNISHER",
+      "dispute_subcategory": "Direct Dispute to Creditor/Furnisher",
+      "target_entity": "FURNISHER",
+      "dispute_round": 0,
+      "applicable_laws": [
+        "FCRA § 623 (15 U.S.C. § 1681s-2)",
+        "Regulation V, 12 C.F.R. § 1022.43"
+      ],
+      "factual_conditions": [
+        "Sent directly to original creditor/bank/furnisher dispute address",
+        "Involves account liability, terms, balance, payment history, or DOFD"
+      ],
+      "required_fields": [
+        "creditorName",
+        "creditorAddress",
+        "accountNumber"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Direct furnisher investigation obligation under 15 U.S.C. §1681s-2(a)(8) and 12 CFR §1022.43",
+        "Duty to update ALL CRAs to which inaccurate data was furnished"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt showing furnisher's reporting",
+        "Supporting statements/records"
+      ],
+      "requested_actions": [
+        "Investigate disputed fields",
+        "Submit universal data update (AUD) to Equifax, Experian, and TransUnion",
+        "Send written results within 30 days"
+      ],
+      "prohibited_claims": [
+        "NEVER cite FDCPA §809 to an original creditor",
+        "Do not use Reg V direct dispute for personal info, inquiries, or public records (excluded under §1022.43(b))"
+      ],
+      "response_strategy": "Send directly to the furnisher's designated credit-reporting dispute address.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: DIRECT CONSUMER DISPUTE OF INACCURATE CREDIT FURNISHING (15 U.S.C. § 1681s-2(a)(8); 12 C.F.R. § 1022.43)\n\nTo Whom It May Concern:\n\nI am submitting this direct dispute regarding inaccurate information your institution is currently furnishing to one or more consumer reporting agencies on the account identified below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_FURN_ECOA",
+      "template_name": "FURN-02 — Direct Furnisher ECOA / Liability Designation Notice",
+      "dispute_category": "I_DIRECT_FURNISHER",
+      "dispute_subcategory": "Direct Furnisher — ECOA / Authorized User",
+      "target_entity": "FURNISHER",
+      "dispute_round": 0,
+      "applicable_laws": [
+        "ECOA (15 U.S.C. § 1691) & Reg B (12 C.F.R. § 1002.10)",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)",
+        "Regulation V, 12 C.F.R. § 1022.43"
+      ],
+      "factual_conditions": [
+        "Furnisher reports consumer with incorrect ECOA/contractual responsibility code or failed to stop reporting after authorized-user removal"
+      ],
+      "required_fields": [
+        "creditorName",
+        "creditorAddress",
+        "accountNumber"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Accurate liability designation required under 12 CFR §1002.10 and FCRA §623"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Authorized-user removal request/confirmation"
+      ],
+      "requested_actions": [
+        "Terminate authorized-user reporting or correct contractual liability code across all CRAs"
+      ],
+      "prohibited_claims": [
+        "Do not mischaracterize a co-signed/joint obligation as an authorized-user account"
+      ],
+      "response_strategy": "Follow up with CRA dispute (PRO_A05_R1) attaching furnisher confirmation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: DIRECT NOTICE — CORRECTION OF AUTHORIZED USER / CONTRACTUAL LIABILITY REPORTING (12 C.F.R. § 1002.10; 15 U.S.C. § 1681s-2)\n\nTo Whom It May Concern:\n\nI am writing directly to request correction of my contractual liability / authorized-user designation on the account below as furnished to the consumer reporting agencies.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    },
+    {
+      "template_id": "PRO_DC_DISPUTE",
+      "template_name": "DC-01 — Debt Collector Notice of Inaccurate Credit Reporting — FDCPA §807(8) & FCRA §623",
+      "dispute_category": "J_DEBT_COLLECTOR",
+      "dispute_subcategory": "Debt Collector Misreporting & Dispute Flag",
+      "target_entity": "DEBT_COLLECTOR",
+      "dispute_round": 0,
+      "applicable_laws": [
+        "FDCPA § 807(8) (15 U.S.C. § 1692e(8))",
+        "FCRA § 623 (15 U.S.C. § 1681s-2)",
+        "Regulation V, 12 C.F.R. § 1022.43"
+      ],
+      "factual_conditions": [
+        "Third-party debt collector is furnishing inaccurate balance, DOFD, paid status, or omitting the 'disputed by consumer' flag"
+      ],
+      "required_fields": [
+        "creditorName",
+        "creditorAddress",
+        "accountNumber",
+        "balance"
+      ],
+      "optional_fields": [
+        "dateOpened",
+        "dateClosed",
+        "dla",
+        "dofd",
+        "lastPaymentDate",
+        "lastReported",
+        "lastVerified"
+      ],
+      "argument_blocks": [
+        "Prohibition on false credit reporting and omitting dispute status under FDCPA §807(8)",
+        "Direct furnisher investigation duty under FCRA §623 / Reg V"
+      ],
+      "evidence_requirements": [
+        "Credit report excerpt",
+        "Prior dispute / payment / settlement documentation"
+      ],
+      "requested_actions": [
+        "Investigate inaccurate collection fields",
+        "Immediately report account as disputed or delete inaccurate collection across all CRAs"
+      ],
+      "prohibited_claims": [
+        "NEVER send to an original creditor or CRA"
+      ],
+      "response_strategy": "Document any continued reporting without dispute notation for regulatory escalation.",
+      "language": "en-US",
+      "version": "v1.0",
+      "active_status": true,
+      "bodyText": "{{CLIENT_NAME}}\n{{CLIENT_ADDRESS}}\n\nSSN (Last 4): XXX-XX-{{CLIENT_SSN4}}\nDOB: {{CLIENT_DOB}}\n\n{{DATE}}\n\n{{RECIPIENT_NAME}}\n{{RECIPIENT_ADDRESS}}\n\nRE: DIRECT DISPUTE TO DEBT COLLECTOR — INACCURATE CREDIT REPORTING (15 U.S.C. §§ 1692e(8), 1681s-2)\n\nTo Whom It May Concern:\n\nI am writing directly to your agency regarding inaccurate credit information you are furnishing to consumer reporting agencies on the collection account identified below.\n\nACCOUNT IDENTIFICATION\n\n{{ACCOUNTS_LIST}}\n\n{{DISPUTE_REASON}}\n\nENCLOSED DOCUMENTATION\n\n{{EVIDENCE_LIST}}\n\nSincerely,\n\n{{CLIENT_NAME}}"
+    }
+  ]
+}
