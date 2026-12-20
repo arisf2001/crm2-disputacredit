@@ -557,6 +557,25 @@ def _render_template(template: str, fields: dict[str, str]) -> str:
     return rendered
 
 
+def normalize_template(template: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "code": template.get("code")
+        or template.get("template_id")
+        or template.get("template_code")
+        or "",
+        "name": template.get("name") or template.get("template_name") or "",
+        "category": template.get("category") or template.get("dispute_category") or "",
+        "subcategory": template.get("subcategory")
+        or template.get("dispute_subcategory")
+        or "",
+        "targetEntity": template.get("targetEntity")
+        or template.get("target_entity")
+        or "CRA",
+        "round": int(template.get("round") or template.get("dispute_round") or 1),
+        "bodyText": template.get("bodyText") or template.get("body_text") or "",
+    }
+
+
 def build_dispute_plan(
     *,
     client: dict[str, Any],
@@ -564,7 +583,7 @@ def build_dispute_plan(
     options: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     opts = options or {}
-    catalog = templates or [
+    source_templates = templates if templates is not None else [
         {
             "code": t["template_id"],
             "name": t["template_name"],
@@ -576,6 +595,7 @@ def build_dispute_plan(
         }
         for t in TEMPLATES
     ]
+    catalog = [normalize_template(t) for t in source_templates]
     template_map = {t["code"]: t for t in catalog}
     available_codes = set(template_map)
     round_number = int(client.get("currentRound") or client.get("current_round") or 1)

@@ -398,6 +398,30 @@ class EnginePlanTests(unittest.TestCase):
         self.assertEqual(plan["letters"][0]["templateCode"], "PRO_C07_R1")
         self.assertIn("Patria Peralta".upper(), plan["letters"][0]["bodyText"])
 
+        snake_templates = [
+            {
+                "template_id": t["template_id"],
+                "template_name": t["template_name"],
+                "dispute_category": t["dispute_category"],
+                "dispute_subcategory": t["dispute_subcategory"],
+                "target_entity": t["target_entity"],
+                "dispute_round": t["dispute_round"],
+                "body_text": t["bodyText"],
+            }
+            for t in TEMPLATES
+        ]
+        plan_with_snake_templates = build_dispute_plan(
+            client={
+                "id": "c1",
+                "full_name": "Patria Peralta",
+                "current_round": 1,
+                "documents": DOCS,
+                "items": [item],
+            },
+            templates=snake_templates,
+        )
+        self.assertEqual(plan_with_snake_templates["letters"][0]["templateCode"], "PRO_C07_R1")
+
 
 if __name__ == "__main__":
     unittest.main()
