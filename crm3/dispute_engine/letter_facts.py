@@ -144,7 +144,7 @@ def parse_status_details(status_text: str | None) -> dict[str, Any]:
     return result
 
 
-def build_evidence_list(docs: Iterable[dict[str, Any]]) -> str:
+def build_evidence_list(docs: Iterable[dict[str, Any]], bureau_count: int) -> str:
     lines: list[str] = []
     seen: set[str] = set()
     for doc in docs:
@@ -156,8 +156,9 @@ def build_evidence_list(docs: Iterable[dict[str, Any]]) -> str:
             continue
         seen.add(label)
         lines.append(f"- {label}")
+    report_label = "Three-Bureau " if bureau_count >= 3 else ""
     lines.append(
-        "- Three-Bureau Consumer Credit Report excerpts documenting the exact reported fields cited above."
+        f"- {report_label}Consumer Credit Report excerpts documenting the exact reported fields cited above."
     )
     return "\n".join(lines)
 
@@ -356,7 +357,8 @@ def build_precision_letter_fields(
     }
     bureau_label = bureau_display_name(bureau)
     primary = group_items[0] if group_items else {}
-    evidence_list = build_evidence_list(docs)
+    bureau_count = len({item.get("bureau") for item in all_client_items if item.get("bureau")})
+    evidence_list = build_evidence_list(docs, bureau_count)
     accounts_list = build_account_identification_block(group_items, bureau_label)
 
     reported_lines: list[str] = []

@@ -279,6 +279,18 @@ class EnginePlanTests(unittest.TestCase):
         self.assertEqual(letter["targetEntity"], "CRA")
         self.assertEqual(letter["templateCode"], "PRO_C07_R1")
         self.assertFalse(letter["blocked"])
+        self.assertIn("Consumer Credit Report excerpts", letter["bodyText"])
+        self.assertNotIn("Three-Bureau", letter["bodyText"])
+
+    def test_three_bureaus_use_three_bureau_evidence_wording(self):
+        items = [
+            base_charge_off(id="i1", bureau="EQUIFAX"),
+            base_charge_off(id="i2", bureau="EXPERIAN", creditorName="OTHER BANK"),
+            base_charge_off(id="i3", bureau="TRANSUNION", creditorName="THIRD BANK"),
+        ]
+        plan = build_dispute_plan(client=client(items))
+        self.assertGreater(len(plan["letters"]), 0)
+        self.assertIn("Three-Bureau Consumer Credit Report excerpts", plan["letters"][0]["bodyText"])
 
     def test_round_two_adds_furnisher(self):
         plan = build_dispute_plan(

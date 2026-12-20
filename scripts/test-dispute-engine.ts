@@ -247,4 +247,23 @@ runTest("11. La ronda 4 conserva la carta al buró como línea base", () => {
   assert.ok(plan.letters.some((l) => l.targetEntity === "REGULATOR"));
 });
 
+runTest("12. Un solo buró: la evidencia no se declara como Three-Bureau", () => {
+  const plan = buildDisputePlan({ client: client([item()]), templates });
+  assert.ok(plan.letters[0].bodyText.includes("Consumer Credit Report excerpts"));
+  assert.ok(!plan.letters[0].bodyText.includes("Three-Bureau"));
+});
+
+runTest("13. Tres burós: la evidencia se identifica como Three-Bureau", () => {
+  const plan = buildDisputePlan({
+    client: client([
+      item({ id: "i1", bureau: "EQUIFAX" }),
+      item({ id: "i2", bureau: "EXPERIAN", creditorName: "OTHER BANK" }),
+      item({ id: "i3", bureau: "TRANSUNION", creditorName: "THIRD BANK" }),
+    ]),
+    templates,
+  });
+  assert.ok(plan.letters.length > 0);
+  assert.ok(plan.letters[0].bodyText.includes("Three-Bureau Consumer Credit Report excerpts"));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

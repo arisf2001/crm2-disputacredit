@@ -186,7 +186,7 @@ function findCrossBureauContradictions(
   return Array.from(new Set(diffs));
 }
 
-function buildEvidenceList(docs: LetterDocInfo[]): string {
+function buildEvidenceList(docs: LetterDocInfo[], bureauCount: number): string {
   const docLabels: Record<string, string> = {
     ID_FRONT: "Government-issued Photo Identification (front)",
     ID_BACK: "Government-issued Photo Identification (back)",
@@ -202,8 +202,9 @@ function buildEvidenceList(docs: LetterDocInfo[]): string {
     seen.add(label);
     lines.push(`- ${label}`);
   }
+  const reportLabel = bureauCount >= 3 ? "Three-Bureau " : "";
   lines.push(
-    "- Three-Bureau Consumer Credit Report excerpts documenting the exact reported fields cited above."
+    `- ${reportLabel}Consumer Credit Report excerpts documenting the exact reported fields cited above.`
   );
   return lines.join("\n");
 }
@@ -431,7 +432,8 @@ export function buildPrecisionLetterFields(opts: {
   };
   const bLabel = bureauDisplayName(bureau);
   const primary = groupItems[0];
-  const evidenceList = buildEvidenceList(docs);
+  const bureauCount = new Set(allClientItems.map((i) => i.bureau)).size;
+  const evidenceList = buildEvidenceList(docs, bureauCount);
   const accountsList = buildAccountIdentificationBlock(groupItems, bLabel);
 
   const reportedLines: string[] = [];
