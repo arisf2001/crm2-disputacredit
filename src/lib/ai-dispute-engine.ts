@@ -2,6 +2,7 @@ import { PRO_DISPUTE_LIBRARY, LEGAL_PROVISIONS, type TargetEntity } from "./pro-
 import { buildPrecisionLetterFields, type LetterItemFact, type LetterDocInfo } from "./letter-facts";
 
 export interface ExtendedLetterItemFact extends LetterItemFact {
+  creditorAddress?: string | null;
   pastDue?: string | null;
   dateClosed?: string | null;
   lastReported?: string | null;
@@ -216,7 +217,7 @@ export function validateDisputeQuality(opts: {
   // Control 10: Check missing address for non-CRA direct recipients
   if (
     (opts.targetEntity === "FURNISHER" || opts.targetEntity === "DEBT_COLLECTOR") &&
-    opts.items.every((i) => !i.reason && !i.accountNumber)
+    opts.items.every((i) => !i.creditorAddress && !i.accountNumber)
   ) {
     missingInfo.push("Falta dirección postal de disputas o número de cuenta del acreedor/cobrador.");
   }
