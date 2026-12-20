@@ -16,12 +16,14 @@ import argparse
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from .engine import TEMPLATES, build_dispute_plan, validate_letter
 
 TOKEN = os.environ.get("DISPUTE_ENGINE_TOKEN", "")
+STATIC_DIR = Path(__file__).with_name("static")
 
 
 def _template_catalog() -> list[dict[str, Any]]:
@@ -51,6 +53,15 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_html(self, path: Path) -> None:
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def _authorized(self) -> bool:
         if not TOKEN:
             return True
@@ -66,6 +77,9 @@ class DisputeEngineHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
+        if parsed.path in {"/", "/index.html"}:
+            self._send_html(STATIC_DIR / "index.html")
+            return
         if parsed.path == "/health":
             self._send_json(200, {"ok": True, "templates": len(TEMPLATES)})
             return

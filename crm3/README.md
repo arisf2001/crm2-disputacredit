@@ -76,10 +76,12 @@ y en el cliente, para adaptarse al modelo de datos existente del CRM3.
 PYTHONPATH=crm3 python -m dispute_engine.service --host 127.0.0.1 --port 8010
 ```
 
-Endpoints:
+Abre `http://127.0.0.1:8010/` para probar el motor con un expediente de
+ejemplo. Endpoints:
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
+| GET | `/` | Página de prueba con expediente de ejemplo. |
 | GET | `/health` | Estado y número de plantillas. |
 | GET | `/templates?round=2&target=CRA` | Catálogo filtrable. |
 | POST | `/plan` | Recibe `{client, templates?, options?}` y devuelve `{plan}`. |

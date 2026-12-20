@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CRM3 · Motor de disputa</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1220; color: #e5edf8; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.lead { margin: 0 0 20px; color: #93a4bd; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: #111b2e; border: 1px solid #22314b; border-radius: 14px; padding: 14px; }
+    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #93a4bd; margin-bottom: 6px; font-weight: 700; }
+    textarea { width: 100%; min-height: 420px; resize: vertical; background: #0b1220; color: #dbe7f7; border: 1px solid #22314b; border-radius: 10px; padding: 10px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    button { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; background: #2563eb; color: white; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: #0b1220; border: 1px solid #22314b; border-radius: 10px; padding: 10px; }
+    .stat span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #93a4bd; }
+    .stat strong { font-size: 20px; }
+    .letter { border: 1px solid #22314b; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #0b1220; }
+    .letter.blocked { border-color: #b45309; background: #21170a; }
+    .letter .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .letter .title { font-weight: 700; font-size: 13px; }
+    .letter .meta { color: #93a4bd; font-size: 11px; margin-top: 2px; }
+    .badge { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: #93a4bd; }
+    ul { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: #fbbf24; }
+    .muted { color: #93a4bd; font-size: 12px; }
+    .error { color: #fca5a5; font-size: 13px; margin-top: 10px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #93a4bd; font-weight: 700; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>CRM3 · Motor de disputa</h1>
+  <p class="lead">Plan determinístico por ronda, destinatario y respuesta previa. Edita el expediente y genera el plan; no se escribe nada en la base de datos.</p>
+  <div class="grid">
+    <section class="panel">
+      <label for="payload">Expediente del cliente (JSON)</label>
+      <textarea id="payload" spellcheck="false"></textarea>
+      <div style="display:flex; gap:10px; align-items:center; margin-top:12px;">
+        <button id="run">Generar plan</button>
+        <span id="status" class="muted"></span>
+      </div>
+      <div id="error" class="error"></div>
+    </section>
+    <section class="panel">
+      <div id="result"><p class="muted">El plan aparecerá aquí.</p></div>
+    </section>
+  </div>
+</main>
+<script>
+  const sample = {
+    client: {
+      id: "demo-client",
+      fullName: "Patria Peralta",
+      address: "221 E Court St",
+      city: "Allentown",
+      state: "PA",
+      zip: "18109",
+      ssnLast4: "8754",
+      dob: "1981-11-01",
+      currentRound: 2,
+      documents: [
+        { type: "ID_FRONT", fileName: "licencia.jpeg" },
+        { type: "PROOF_OF_ADDRESS", fileName: "utility-bill.jpg" }
+      ],
+      items: [
+        {
+          id: "item-1",
+          bureau: "EQUIFAX",
+          creditorName: "JPMCB CARD",
+          creditorAddress: "P.O. Box 15298, Wilmington, DE 19850",
+          accountNumber: "****7590",
+          category: "CHARGE_OFF",
+          statusText: "Closed (01/01/2024) | Payment Status: Collection/Chargeoff",
+          balance: "$2,450",
+          dateOpened: "11/01/2021",
+          dla: "01/01/2024",
+          lastPaymentDate: "12/01/2023"
+        }
+      ],
+      responses: [
+        { round: 1, bureau: "EQUIFAX", outcome: "VERIFIED", receivedAt: "2026-12-01" }
+      ]
+    }
+  };
+
+  const payload = document.getElementById("payload");
+  const result = document.getElementById("result");
+  const status = document.getElementById("status");
+  const error = document.getElementById("error");
+  payload.value = JSON.stringify(sample, null, 2);
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function render(plan) {
+    const letters = plan.letters.map((letter) => `
+      <div class="letter ${letter.blocked ? "blocked" : ""}">
+        <div class="row">
+          <div>
+            <div class="title">${esc(letter.title)}</div>
+            <div class="meta">${esc(letter.recipientName)} · ${letter.itemIds.length} partida(s)</div>
+          </div>
+          <div class="badge">${esc(letter.targetEntity)} · ${esc(letter.templateCode)}</div>
+        </div>
+        ${letter.blocked ? `<ul>${letter.blockReasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+      </div>
+    `).join("");
+
+    const skipped = plan.skipped.length ? `
+      <details>
+        <summary>Partidas omitidas (${plan.skipped.length})</summary>
+        <ul style="color:#93a4bd">
+          ${plan.skipped.map((s) => `<li>${esc(s.creditorName)} (${esc(s.bureau)}, ${esc(s.targetEntity)}): ${esc(s.reason)}</li>`).join("")}
+        </ul>
+      </details>
+    ` : "";
+
+    const missing = plan.missingInfo.length ? `
+      <details>
+        <summary>Información faltante</summary>
+        <ul style="color:#93a4bd">${plan.missingInfo.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+      </details>
+    ` : "";
+
+    result.innerHTML = `
+      <div class="stats">
+        <div class="stat"><span>Cartas</span><strong>${plan.stats.letters}</strong></div>
+        <div class="stat"><span>Bloqueadas</span><strong>${plan.stats.blocked}</strong></div>
+        <div class="stat"><span>Omitidas</span><strong>${plan.stats.skipped}</strong></div>
+        <div class="stat"><span>Partidas</span><strong>${plan.stats.disputableItems}</strong></div>
+      </div>
+      ${letters || '<p class="muted">No se generaron cartas.</p>'}
+      ${missing}
+      ${skipped}
+    `;
+  }
+
+  document.getElementById("run").addEventListener("click", async () => {
+    error.textContent = "";
+    status.textContent = "Analizando...";
+    const button = document.getElementById("run");
+    button.disabled = true;
+    try {
+      const body = JSON.parse(payload.value);
+      const res = await fetch("/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error generando el plan.");
+      render(data.plan);
+      status.textContent = `Ronda ${data.plan.round} · ${data.plan.stats.letters} carta(s)`;
+    } catch (err) {
+      error.textContent = err.message || String(err);
+      status.textContent = "";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
