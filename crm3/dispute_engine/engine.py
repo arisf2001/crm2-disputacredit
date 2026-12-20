@@ -699,6 +699,34 @@ def build_dispute_plan(
             fields["BUREAU_NAME"] = recipient["name"].upper()
             fields["BUREAU_ADDRESS"] = recipient["address"].upper()
 
+            if group["target"] == "REGULATOR":
+                for field_name in (
+                    "DISPUTE_REASON",
+                    "REASON",
+                    "INSTRUCTION",
+                    "CORRECT_INFORMATION",
+                    "REQUESTED_CORRECTION",
+                ):
+                    fields[field_name] = (
+                        fields[field_name]
+                        .replace(
+                            f"I request that {recipient['name']} conduct a reasonable reinvestigation of the following disputed fields:",
+                            "I request that the Consumer Financial Protection Bureau review this complaint and direct the responsible furnisher and consumer reporting agency to correct the following disputed fields:",
+                        )
+                        .replace(
+                            "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension.",
+                            "Please review this complaint and coordinate with the responsible furnisher and consumer reporting agency to correct the inaccurate reporting.",
+                        )
+                        .replace(
+                            "Please provide the written investigation results and an updated copy of my consumer report.",
+                            "Please provide the complaint response and confirm the corrective action taken.",
+                        )
+                        .replace(
+                            "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
+                            "I reserve the right to request the procedure used to determine the accuracy and completeness of the disputed information.",
+                        )
+                    )
+
         body_text = _render_template(template["bodyText"], fields)
         quality = validate_dispute_quality(
             letter_text=body_text,

@@ -425,6 +425,38 @@ export function buildDisputePlan(input: {
       fields.RECIPIENT_ADDRESS = recipient.address.toUpperCase();
       fields.BUREAU_NAME = recipient.name.toUpperCase();
       fields.BUREAU_ADDRESS = recipient.address.toUpperCase();
+
+      if (group.target === "REGULATOR") {
+        for (const field of [
+          "DISPUTE_REASON",
+          "REASON",
+          "INSTRUCTION",
+          "CORRECT_INFORMATION",
+          "REQUESTED_CORRECTION",
+        ]) {
+          fields[field] = fields[field]
+            .split(
+              `I request that ${recipient.name} conduct a reasonable reinvestigation of the following disputed fields:`
+            )
+            .join(
+              "I request that the Consumer Financial Protection Bureau review this complaint and direct the responsible furnisher and consumer reporting agency to correct the following disputed fields:"
+            )
+            .split(
+              "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension."
+            )
+            .join(
+              "Please review this complaint and coordinate with the responsible furnisher and consumer reporting agency to correct the inaccurate reporting."
+            )
+            .split("Please provide the written investigation results and an updated copy of my consumer report.")
+            .join("Please provide the complaint response and confirm the corrective action taken.")
+            .split(
+              "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information."
+            )
+            .join(
+              "I reserve the right to request the procedure used to determine the accuracy and completeness of the disputed information."
+            );
+        }
+      }
     }
 
     const bodyText = renderTemplate(template.bodyText, fields);
