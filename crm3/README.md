@@ -73,7 +73,8 @@ y en el cliente, para adaptarse al modelo de datos existente del CRM3.
 ## Uso como servicio HTTP
 
 ```bash
-PYTHONPATH=crm3 python -m dispute_engine.service --host 127.0.0.1 --port 8010
+PYTHONPATH=crm3 python -m dispute_engine --host 127.0.0.1 --port 8010
+# equivalente: python -m dispute_engine.service
 ```
 
 Abre `http://127.0.0.1:8010/` para probar el motor con un expediente de
