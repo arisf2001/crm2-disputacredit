@@ -327,6 +327,17 @@ export function buildDisputePlan(input: {
   const skipped: DisputeEngineSkip[] = [];
 
   for (const item of disputableItems) {
+    if (!BUREAU_INFO[item.bureau]) {
+      skipped.push({
+        itemId: item.id,
+        creditorName: item.creditorName,
+        bureau: item.bureau,
+        targetEntity: "CRA",
+        reason: "La partida no tiene un buró válido (EQUIFAX/EXPERIAN/TRANSUNION).",
+      });
+      continue;
+    }
+
     const targets = targetEntitiesFor(item, round, opts, priorResponses);
     if (targets.length === 0) {
       skipped.push({

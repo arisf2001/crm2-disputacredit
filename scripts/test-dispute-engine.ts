@@ -281,4 +281,14 @@ runTest("14. Una plantilla de otro destinatario no se envía por error", () => {
   assert.ok(plan.warnings.some((w) => w.includes("no corresponde al destinatario")));
 });
 
+runTest("15. Una partida sin buró válido se omite", () => {
+  const plan = buildDisputePlan({
+    client: client([item({ bureau: "UNKNOWN" })]),
+    templates,
+  });
+  assert.equal(plan.letters.length, 0);
+  assert.equal(plan.skipped.length, 1);
+  assert.ok(plan.skipped[0].reason.includes("buró válido"));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

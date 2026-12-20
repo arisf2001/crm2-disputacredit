@@ -292,6 +292,12 @@ class EnginePlanTests(unittest.TestCase):
         self.assertGreater(len(plan["letters"]), 0)
         self.assertIn("Three-Bureau Consumer Credit Report excerpts", plan["letters"][0]["bodyText"])
 
+    def test_invalid_bureau_is_skipped(self):
+        plan = build_dispute_plan(client=client([base_charge_off(bureau="UNKNOWN")]))
+        self.assertEqual(plan["letters"], [])
+        self.assertEqual(len(plan["skipped"]), 1)
+        self.assertIn("buró válido", plan["skipped"][0]["reason"])
+
     def test_template_target_mismatch_is_skipped(self):
         limited = [t for t in TEMPLATES if t["template_id"] == "PRO_R3_UNRESOLVED"]
         plan = build_dispute_plan(

@@ -635,6 +635,17 @@ def build_dispute_plan(
     skipped: list[dict[str, Any]] = []
 
     for item in disputable_items:
+        if (item.get("bureau") or "") not in BUREAU_INFO:
+            skipped.append(
+                {
+                    "itemId": item.get("id"),
+                    "creditorName": item.get("creditorName"),
+                    "bureau": item.get("bureau"),
+                    "targetEntity": "CRA",
+                    "reason": "La partida no tiene un buró válido (EQUIFAX/EXPERIAN/TRANSUNION).",
+                }
+            )
+            continue
         targets = target_entities_for(item, round_number, opts, prior_responses)
         if not targets:
             skipped.append(
