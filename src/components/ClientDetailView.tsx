@@ -196,6 +196,7 @@ export function ClientDetailView({
   const [engineOpen, setEngineOpen] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [engineCreating, setEngineCreating] = useState(false);
+  const [engineCreated, setEngineCreated] = useState(false);
   const [enginePlan, setEnginePlan] = useState<EnginePlan | null>(null);
   const [groupingMode, setGroupingMode] = useState("AUTO");
   const [mailingId, setMailingId] = useState<string | null>(null);
@@ -354,6 +355,7 @@ export function ClientDetailView({
   async function previewDisputeEngine() {
     setEngineOpen(true);
     setEngineLoading(true);
+    setEngineCreated(false);
     setEnginePlan(null);
     try {
       const res = await fetch("/api/disputes/engine", {
@@ -380,6 +382,7 @@ export function ClientDetailView({
       const data = await res.json();
       if (res.ok) {
         setEnginePlan(data.plan);
+        setEngineCreated(true);
         onToast(
           `${data.createdLetters.length} carta(s) creadas en borrador` +
             (data.blockedLetters.length ? ` · ${data.blockedLetters.length} bloqueada(s)` : "")
@@ -1715,11 +1718,15 @@ export function ClientDetailView({
                   </button>
                   <button
                     type="button"
-                    disabled={engineCreating || enginePlan.letters.length === 0}
+                    disabled={engineCreating || engineCreated || enginePlan.letters.length === 0}
                     onClick={createDisputeEngineLetters}
                     className="crm-btn-primary"
                   >
-                    {engineCreating ? "Creando..." : "Crear cartas en borrador"}
+                    {engineCreating
+                      ? "Creando..."
+                      : engineCreated
+                        ? "Cartas creadas"
+                        : "Crear cartas en borrador"}
                   </button>
                 </div>
               </div>

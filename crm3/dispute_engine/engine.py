@@ -127,7 +127,7 @@ def _pick(candidates: list[str], available_codes: set[str]) -> str:
     for code in candidates:
         if code in available_codes:
             return code
-    for code in sorted(available_codes):
+    for code in sorted(available_codes, key=lambda c: (not c.startswith("PRO_"), c)):
         if code != "UPDATE_LETTER":
             return code
     return next(iter(available_codes), "PRO_C07_R1")
