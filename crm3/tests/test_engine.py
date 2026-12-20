@@ -317,6 +317,18 @@ class EnginePlanTests(unittest.TestCase):
             targets["DEBT_COLLECTOR"]["bodyText"],
         )
 
+    def test_round_four_keeps_cra_baseline(self):
+        plan = build_dispute_plan(
+            client=client(
+                [base_charge_off()],
+                currentRound=4,
+                responses=[{"round": 3, "bureau": "EQUIFAX", "outcome": "NO_CHANGE", "receivedAt": "2026-12-01"}],
+            )
+        )
+        targets = {l["targetEntity"] for l in plan["letters"]}
+        self.assertIn("CRA", targets)
+        self.assertIn("REGULATOR", targets)
+
     def test_round_three_adds_regulator(self):
         plan = build_dispute_plan(
             client=client(

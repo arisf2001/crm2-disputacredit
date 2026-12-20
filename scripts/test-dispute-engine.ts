@@ -233,4 +233,18 @@ runTest("10. La ronda 3 incluye regulador sólo si hay respuesta previa no elimi
   assert.ok(!deleted.includes("REGULATOR"));
 });
 
+runTest("11. La ronda 4 conserva la carta al buró como línea base", () => {
+  const plan = buildDisputePlan({
+    client: client([item()], {
+      currentRound: 4,
+      responses: [
+        { round: 3, bureau: "EQUIFAX", outcome: "NO_CHANGE", receivedAt: "2026-12-01" },
+      ],
+    }),
+    templates,
+  });
+  assert.ok(plan.letters.some((l) => l.targetEntity === "CRA"));
+  assert.ok(plan.letters.some((l) => l.targetEntity === "REGULATOR"));
+});
+
 console.log(`\n✅ TODAS LAS PRUEBAS PASARON: ${passed}/${passed}\n`);

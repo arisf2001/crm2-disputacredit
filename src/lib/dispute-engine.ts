@@ -155,7 +155,7 @@ export function targetEntitiesFor(
   const targets = new Set<TargetEntity>();
   const explicit = isExplicitTarget(item.targetEntity) ? item.targetEntity : null;
 
-  if (round <= 3) targets.add("CRA");
+  targets.add("CRA");
   if (explicit) targets.add(explicit);
 
   if (!isDirectRecipientCandidate(item)) {

@@ -457,8 +457,7 @@ def target_entities_for(
     explicit = item.get("targetEntity")
     explicit_target = explicit if explicit in {"FURNISHER", "DEBT_COLLECTOR", "REGULATOR"} else None
 
-    if round_number <= 3:
-        targets.add("CRA")
+    targets.add("CRA")
     if explicit_target:
         targets.add(explicit_target)
 
