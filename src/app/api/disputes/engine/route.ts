@@ -10,7 +10,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Sin permiso para ejecutar el motor de disputa" }, { status: 403 });
   }
 
-  const body = await req.json().catch(() => ({}));
+  const raw = await req.json().catch(() => ({}));
+  const body = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const clientId = String(body.clientId || "");
   if (!clientId) return NextResponse.json({ error: "Falta clientId" }, { status: 400 });
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       typeof body.includeDebtCollector === "boolean" ? body.includeDebtCollector : undefined,
     includeRegulator:
       typeof body.includeRegulator === "boolean" ? body.includeRegulator : undefined,
-    force: Boolean(body.force),
+    force: body.force === true,
   };
 
   try {
