@@ -367,6 +367,8 @@ export function ClientDetailView({
       const data = await res.json();
       if (res.ok) setEnginePlan(data.plan);
       else onToast(data.error || "Error ejecutando el motor de disputa");
+    } catch {
+      onToast("No se pudo contactar el motor de disputa");
     } finally {
       setEngineLoading(false);
     }
@@ -392,6 +394,8 @@ export function ClientDetailView({
       } else {
         onToast(data.error || "Error creando cartas del motor");
       }
+    } catch {
+      onToast("No se pudo contactar el motor de disputa");
     } finally {
       setEngineCreating(false);
     }
