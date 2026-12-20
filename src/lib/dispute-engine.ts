@@ -534,6 +534,12 @@ export function buildDisputePlan(input: {
             .split("Please provide the written investigation results and an updated copy of my consumer report.")
             .join("Please provide the complaint response and confirm the corrective action taken.")
             .split(
+              "If any disputed information is found to be inaccurate, incomplete, or unverifiable, please modify or delete the affected information as required by the FCRA."
+            )
+            .join(
+              "If any disputed information is found to be inaccurate, incomplete, or unverifiable, please direct the responsible furnisher or consumer reporting agency to modify or delete the affected information as required by the FCRA."
+            )
+            .split(
               "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information."
             )
             .join(

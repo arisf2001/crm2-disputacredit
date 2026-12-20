@@ -761,6 +761,10 @@ def build_dispute_plan(
                             "Please provide the complaint response and confirm the corrective action taken.",
                         )
                         .replace(
+                            "If any disputed information is found to be inaccurate, incomplete, or unverifiable, please modify or delete the affected information as required by the FCRA.",
+                            "If any disputed information is found to be inaccurate, incomplete, or unverifiable, please direct the responsible furnisher or consumer reporting agency to modify or delete the affected information as required by the FCRA.",
+                        )
+                        .replace(
                             "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
                             "I reserve the right to request the procedure used to determine the accuracy and completeness of the disputed information.",
                         )
