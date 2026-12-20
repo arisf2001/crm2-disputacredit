@@ -727,7 +727,11 @@ def build_dispute_plan(
                         .replace(f"{bureau_label}'s reporting", "your institution's reporting")
                         .replace(f"{bureau_label} consumer file", "your institution's records")
                     )
-                fields[field_name] = value.replace(bureau_label, recipient["name"])
+                fields[field_name] = (
+                    value.replace(bureau_label, recipient["name"])
+                    .replace(f"{recipient['name']} Reported Status", "Reported Status")
+                    .replace(f"{bureau_label} Reported Status", "Reported Status")
+                )
             fields["RECIPIENT_NAME"] = recipient["name"].upper()
             fields["RECIPIENT_ADDRESS"] = recipient["address"].upper()
             fields["BUREAU_NAME"] = recipient["name"].upper()

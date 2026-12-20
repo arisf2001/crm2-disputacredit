@@ -430,7 +430,13 @@ export function buildDisputePlan(input: {
             .split(`${bureauLabel} consumer file`)
             .join("your institution's records");
         }
-        fields[field] = value.split(bureauLabel).join(recipient.name);
+        fields[field] = value
+          .split(bureauLabel)
+          .join(recipient.name)
+          .split(`${recipient.name} Reported Status`)
+          .join("Reported Status")
+          .split(`${bureauLabel} Reported Status`)
+          .join("Reported Status");
       }
       fields.RECIPIENT_NAME = recipient.name.toUpperCase();
       fields.RECIPIENT_ADDRESS = recipient.address.toUpperCase();
