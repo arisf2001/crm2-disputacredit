@@ -272,10 +272,14 @@ export function selectBestProTemplate(opts: {
     for (const c of candidates) {
       if (availableCodes.has(c)) return c;
     }
-    for (const c of availableCodes) {
-      if (c !== "UPDATE_LETTER") return c;
-    }
-    return Array.from(availableCodes)[0] || "PRO_C07_R1";
+    const fallback = Array.from(availableCodes)
+      .filter((c) => c !== "UPDATE_LETTER")
+      .sort(
+        (a, b) =>
+          Number(!a.startsWith("PRO_")) - Number(!b.startsWith("PRO_")) ||
+          a.localeCompare(b)
+      );
+    return fallback[0] || "PRO_C07_R1";
   };
 
   // Direct Debt Collector routing
