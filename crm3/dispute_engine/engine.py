@@ -434,7 +434,7 @@ def validate_dispute_quality(
         add("NO_SELF_DEFEATING_AGREEMENT", "WARNING", "Se citó otro buró que coincide con el dato negativo en lugar de contradecirlo.")
 
     if target_entity in {"FURNISHER", "DEBT_COLLECTOR"} and all(
-        not i.get("reason") and not i.get("accountNumber") for i in items
+        not i.get("creditorAddress") and not i.get("accountNumber") for i in items
     ):
         missing_info.append("Falta dirección postal de disputas o número de cuenta del acreedor/cobrador.")
 
