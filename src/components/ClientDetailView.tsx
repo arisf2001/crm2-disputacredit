@@ -1684,6 +1684,12 @@ export function ClientDetailView({
                   </div>
                 )}
 
+                {enginePlan.letters.length === 0 && (
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-600 dark:text-slate-400">
+                    No hay cartas para esta ronda. Revisa las partidas seleccionadas, la información faltante o los motivos de omisión.
+                  </div>
+                )}
+
                 {enginePlan.missingInfo.length > 0 && (
                   <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
