@@ -547,6 +547,19 @@ export function ClientDetailView({
     mimeType: d.mimeType,
   }));
 
+  const latestReport = client.reports[0];
+  const analyzedReports = client.reports.filter((r) => r.status === "ANALYZED");
+  const latestReportBusy = Boolean(
+    latestReport &&
+      (analyzingId === latestReport.id || latestReport.status === "ANALYZING")
+  );
+
+  function scrollToReportPlatforms() {
+    document
+      .getElementById("report-platforms")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   return (
     <div className="space-y-5 pb-24">
       {/* Back button */}
@@ -702,6 +715,133 @@ export function ClientDetailView({
         </div>
       </div>
 
+      {/* Dispute Process Gate */}
+      <div className="crm-card p-6 space-y-4 border-l-4 border-l-[#2563EB]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+              Ruta de disputa
+            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {client.reports.length === 0
+                ? "1. Agrega el reporte del cliente"
+                : analyzedReports.length === 0
+                  ? "2. Analiza el reporte importado"
+                  : disputableItems.length === 0
+                    ? "3. Sin partidas disputables"
+                    : "3. Revisa las partidas y genera las cartas"}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {client.reports.length === 0
+                ? "Sin reporte no se pueden identificar partidas, fundamentos ni destinatarios. Importa el PDF o HTML del buró para comenzar."
+                : analyzedReports.length === 0
+                  ? "El reporte está cargado pero aún no se ha analizado. Ejecuta el análisis para extraer las partidas disputables."
+                  : disputableItems.length === 0
+                    ? "El reporte fue analizado, pero no se encontraron partidas disputables. Revisa el expediente o importa un reporte más reciente."
+                    : `${disputableItems.length} partida(s) disputable(s) en ${analyzedReports.length} reporte(s) analizado(s). El motor selecciona plantilla, destinatario y fundamentos por ronda.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {client.reports.length === 0 ? (
+              <button
+                type="button"
+                onClick={scrollToReportPlatforms}
+                className="crm-btn-primary text-xs"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Agregar reporte
+              </button>
+            ) : analyzedReports.length === 0 ? (
+              <>
+                <button
+                  type="button"
+                  disabled={latestReportBusy || !latestReport}
+                  onClick={() => latestReport && runAnalysis(latestReport.id)}
+                  className="crm-btn-primary text-xs"
+                >
+                  {latestReportBusy ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5" />
+                  )}
+                  {latestReportBusy ? "Analizando..." : "Analizar reporte"}
+                </button>
+                <button
+                  type="button"
+                  onClick={scrollToReportPlatforms}
+                  className="crm-btn-secondary text-xs"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  Agregar otro
+                </button>
+              </>
+            ) : disputableItems.length === 0 ? (
+              <button
+                type="button"
+                onClick={scrollToReportPlatforms}
+                className="crm-btn-primary text-xs"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Agregar otro reporte
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={engineLoading}
+                  onClick={previewDisputeEngine}
+                  className="crm-btn-primary text-xs"
+                >
+                  {engineLoading ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5" />
+                  )}
+                  {engineLoading ? "Analizando..." : "Analizar con motor"}
+                </button>
+                <button
+                  type="button"
+                  onClick={scrollToReportPlatforms}
+                  className="crm-btn-secondary text-xs"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  Agregar otro
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <span
+            className={`px-2 py-0.5 rounded-full font-semibold ${
+              client.reports.length > 0
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            Reporte: {client.reports.length > 0 ? `${client.reports.length} cargado(s)` : "pendiente"}
+          </span>
+          <span
+            className={`px-2 py-0.5 rounded-full font-semibold ${
+              analyzedReports.length > 0
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            Análisis: {analyzedReports.length > 0 ? "completado" : "pendiente"}
+          </span>
+          <span
+            className={`px-2 py-0.5 rounded-full font-semibold ${
+              disputableItems.length > 0
+                ? "bg-blue-50 text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-300"
+                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            Partidas: {disputableItems.length}
+          </span>
+        </div>
+      </div>
+
       {/* Documents Card */}
       <div className="crm-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -780,7 +920,7 @@ export function ClientDetailView({
       </div>
 
       {/* Monitoring Platform Selector + Credentials + Notes */}
-      <div className="crm-card p-6 space-y-5">
+      <div id="report-platforms" className="crm-card p-6 space-y-5">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
             Monitoreo
