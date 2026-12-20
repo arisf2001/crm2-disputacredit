@@ -97,6 +97,7 @@ interface EngineLetter {
   itemIds: string[];
   blocked: boolean;
   blockReasons: string[];
+  bodyText: string;
 }
 
 interface EnginePlan {
@@ -1679,6 +1680,14 @@ export function ClientDetailView({
                             ))}
                           </ul>
                         )}
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-[11px] font-semibold text-[#2563EB]">
+                            Ver carta
+                          </summary>
+                          <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 dark:bg-slate-900 p-3 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                            {letter.bodyText}
+                          </pre>
+                        </details>
                       </div>
                     ))}
                   </div>
