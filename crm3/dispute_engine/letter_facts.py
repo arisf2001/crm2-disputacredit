@@ -279,7 +279,27 @@ def build_legal_basis(template_code: str, delinquent: bool) -> str:
     return "FCRA § 611 (15 U.S.C. § 1681i) and FCRA § 623 (15 U.S.C. § 1681s-2)."
 
 
-def build_applicable_law_bullets(template_code: str, delinquent: bool) -> list[str]:
+def build_applicable_law_bullets(
+    template_code: str, delinquent: bool, target_entity: str = "CRA"
+) -> list[str]:
+    if target_entity == "DEBT_COLLECTOR":
+        return [
+            "- FDCPA § 809(b), 15 U.S.C. § 1692g(b): Verification of the debt and cessation of collection until verification is provided.",
+            "- FCRA § 623(a)(1), 15 U.S.C. § 1681s-2(a)(1): Duty of furnishers to provide accurate information.",
+            "- FCRA § 611(a)(1), 15 U.S.C. § 1681i(a)(1): Reinvestigation of disputed information by the consumer reporting agency.",
+        ]
+    if target_entity == "FURNISHER":
+        return [
+            "- FCRA § 623(a)(8), 15 U.S.C. § 1681s-2(a)(8): Direct dispute investigation by furnishers.",
+            "- 12 C.F.R. § 1022.43: Procedures for direct disputes.",
+            "- FCRA § 623(a)(1), 15 U.S.C. § 1681s-2(a)(1): Duty to provide accurate information.",
+        ]
+    if target_entity == "REGULATOR":
+        return [
+            "- FCRA § 611, 15 U.S.C. § 1681i: Reinvestigation duties of consumer reporting agencies.",
+            "- FCRA § 623, 15 U.S.C. § 1681s-2: Furnisher accuracy and investigation duties.",
+            "- 12 C.F.R. § 1022.43: Direct dispute procedures.",
+        ]
     if template_code in {"MASTER_P09", "INQUIRIES_R1", "PRO_A06_R1"}:
         return [
             "- FCRA § 604, 15 U.S.C. § 1681b: Permissible purpose required to obtain a consumer credit report.",
@@ -327,6 +347,7 @@ def build_precision_letter_fields(
     today_str: str,
     docs: list[dict[str, Any]],
     previous_dispute_date: str | None = None,
+    target_entity: str = "CRA",
 ) -> dict[str, str]:
     info = BUREAU_INFO.get(bureau) or {
         "name": bureau or "Recipient",
@@ -451,7 +472,7 @@ def build_precision_letter_fields(
             )
             section_number += 1
 
-        law_bullets = build_applicable_law_bullets(template_code, delinquent)
+        law_bullets = build_applicable_law_bullets(template_code, delinquent, target_entity)
         sections.append(
             f"{_roman(section_number)}. APPLICABLE FEDERAL LAW\n\nThis dispute is submitted pursuant to:\n\n"
             + "\n".join(law_bullets)

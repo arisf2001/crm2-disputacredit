@@ -291,6 +291,11 @@ class EnginePlanTests(unittest.TestCase):
         targets = {l["targetEntity"]: l for l in plan["letters"]}
         self.assertEqual(targets["CRA"]["templateCode"], "PRO_R2_VERIFIED")
         self.assertEqual(targets["FURNISHER"]["templateCode"], "PRO_FURN_DIRECT")
+        self.assertIn("FCRA § 623(a)(8)", targets["FURNISHER"]["bodyText"])
+        self.assertIn(
+            "conduct an investigation of the following disputed fields",
+            targets["FURNISHER"]["bodyText"],
+        )
 
     def test_collection_adds_debt_collector(self):
         collection = base_charge_off(
@@ -306,6 +311,11 @@ class EnginePlanTests(unittest.TestCase):
         plan = build_dispute_plan(client=client([collection], currentRound=2))
         targets = {l["targetEntity"]: l for l in plan["letters"]}
         self.assertEqual(targets["DEBT_COLLECTOR"]["templateCode"], "PRO_E07_DC")
+        self.assertIn("FDCPA § 809(b)", targets["DEBT_COLLECTOR"]["bodyText"])
+        self.assertIn(
+            "provide verification of the following disputed fields",
+            targets["DEBT_COLLECTOR"]["bodyText"],
+        )
 
     def test_round_three_adds_regulator(self):
         plan = build_dispute_plan(

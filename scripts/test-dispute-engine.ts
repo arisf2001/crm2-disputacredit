@@ -111,6 +111,8 @@ runTest("2. Ronda 2 verificada: buró + acreedor original (furnisher directo)", 
   assert.equal(furn.templateCode, "PRO_FURN_DIRECT");
   assert.equal(furn.recipientType, "CREDITOR");
   assert.equal(furn.recipientName, "JPMCB CARD");
+  assert.ok(furn.bodyText.includes("FCRA § 623(a)(8)"));
+  assert.ok(furn.bodyText.includes("conduct an investigation of the following disputed fields"));
 });
 
 runTest("3. Colección de tercero: buró + debt collector (FDCPA)", () => {
@@ -133,6 +135,8 @@ runTest("3. Colección de tercero: buró + debt collector (FDCPA)", () => {
   assert.ok(dc);
   assert.equal(dc.templateCode, "PRO_E07_DC");
   assert.equal(dc.recipientType, "CREDITOR");
+  assert.ok(dc.bodyText.includes("FDCPA § 809(b)"));
+  assert.ok(dc.bodyText.includes("provide verification of the following disputed fields"));
 });
 
 runTest("4. Ronda 3 sin resolver: buró + escalación regulatoria", () => {

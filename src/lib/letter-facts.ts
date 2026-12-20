@@ -327,7 +327,34 @@ function buildAccountIdentificationBlock(
     .join("\n\n");
 }
 
-function buildApplicableLawBullets(templateCode: string, isDelinquent: boolean): string[] {
+export type LetterTargetEntity = "CRA" | "FURNISHER" | "DEBT_COLLECTOR" | "REGULATOR";
+
+function buildApplicableLawBullets(
+  templateCode: string,
+  isDelinquent: boolean,
+  targetEntity: LetterTargetEntity = "CRA"
+): string[] {
+  if (targetEntity === "DEBT_COLLECTOR") {
+    return [
+      "- FDCPA § 809(b), 15 U.S.C. § 1692g(b): Verification of the debt and cessation of collection until verification is provided.",
+      "- FCRA § 623(a)(1), 15 U.S.C. § 1681s-2(a)(1): Duty of furnishers to provide accurate information.",
+      "- FCRA § 611(a)(1), 15 U.S.C. § 1681i(a)(1): Reinvestigation of disputed information by the consumer reporting agency.",
+    ];
+  }
+  if (targetEntity === "FURNISHER") {
+    return [
+      "- FCRA § 623(a)(8), 15 U.S.C. § 1681s-2(a)(8): Direct dispute investigation by furnishers.",
+      "- 12 C.F.R. § 1022.43: Procedures for direct disputes.",
+      "- FCRA § 623(a)(1), 15 U.S.C. § 1681s-2(a)(1): Duty to provide accurate information.",
+    ];
+  }
+  if (targetEntity === "REGULATOR") {
+    return [
+      "- FCRA § 611, 15 U.S.C. § 1681i: Reinvestigation duties of consumer reporting agencies.",
+      "- FCRA § 623, 15 U.S.C. § 1681s-2: Furnisher accuracy and investigation duties.",
+      "- 12 C.F.R. § 1022.43: Direct dispute procedures.",
+    ];
+  }
   if (templateCode === "MASTER_P09" || templateCode === "INQUIRIES_R1" || templateCode === "PRO_A06_R1") {
     return [
       "- FCRA § 604, 15 U.S.C. § 1681b: Permissible purpose required to obtain a consumer credit report.",
@@ -380,6 +407,7 @@ export function buildPrecisionLetterFields(opts: {
   todayStr: string;
   docs: LetterDocInfo[];
   previousDisputeDate?: string | null;
+  targetEntity?: LetterTargetEntity;
 }): Record<string, string> {
   const {
     templateCode,
@@ -393,6 +421,7 @@ export function buildPrecisionLetterFields(opts: {
     todayStr,
     docs,
     previousDisputeDate,
+    targetEntity = "CRA",
   } = opts;
 
   const bInfo = BUREAU_INFO[bureau] || {
@@ -575,7 +604,7 @@ export function buildPrecisionLetterFields(opts: {
     }
 
     // Section V: Applicable Federal Law
-    const lawBullets = buildApplicableLawBullets(templateCode, delinquent);
+    const lawBullets = buildApplicableLawBullets(templateCode, delinquent, targetEntity);
     sections.push(
       `${toRoman(secNum++)}. APPLICABLE FEDERAL LAW\n\nThis dispute is submitted pursuant to:\n\n${lawBullets.join("\n")}`
     );

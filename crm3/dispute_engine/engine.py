@@ -703,6 +703,7 @@ def build_dispute_plan(
             today_str=today_str,
             docs=documents,
             previous_dispute_date=previous_dispute_date,
+            target_entity=group["target"],
         )
         if group["target"] != "CRA":
             bureau_label = bureau_display_name(primary.get("bureau") or "")
@@ -763,6 +764,60 @@ def build_dispute_plan(
                         .replace(
                             "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
                             "I reserve the right to request the procedure used to determine the accuracy and completeness of the disputed information.",
+                        )
+                    )
+            elif group["target"] == "FURNISHER":
+                for field_name in (
+                    "DISPUTE_REASON",
+                    "REASON",
+                    "INSTRUCTION",
+                    "CORRECT_INFORMATION",
+                    "REQUESTED_CORRECTION",
+                ):
+                    fields[field_name] = (
+                        fields[field_name]
+                        .replace(
+                            f"I request that {recipient['name']} conduct a reasonable reinvestigation of the following disputed fields:",
+                            f"I request that {recipient['name']} conduct an investigation of the following disputed fields:",
+                        )
+                        .replace(
+                            "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension.",
+                            "Please complete the investigation within the period prescribed by FCRA § 623(a)(8) and 12 C.F.R. § 1022.43, generally 30 days from receipt of this dispute, subject to any legally permitted extension.",
+                        )
+                        .replace(
+                            "Please provide the written investigation results and an updated copy of my consumer report.",
+                            "Please provide the written investigation results and notify the consumer reporting agencies of any correction.",
+                        )
+                        .replace(
+                            "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
+                            "Following completion of the investigation, I may request a description of the procedure used to determine the accuracy and completeness of the disputed information.",
+                        )
+                    )
+            elif group["target"] == "DEBT_COLLECTOR":
+                for field_name in (
+                    "DISPUTE_REASON",
+                    "REASON",
+                    "INSTRUCTION",
+                    "CORRECT_INFORMATION",
+                    "REQUESTED_CORRECTION",
+                ):
+                    fields[field_name] = (
+                        fields[field_name]
+                        .replace(
+                            f"I request that {recipient['name']} conduct a reasonable reinvestigation of the following disputed fields:",
+                            f"I request that {recipient['name']} provide verification of the following disputed fields:",
+                        )
+                        .replace(
+                            "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension.",
+                            "Please provide the verification required by FDCPA § 809(b), 15 U.S.C. § 1692g(b), within 30 days of receipt of this dispute. Until verification is provided, please cease collection of the disputed amount.",
+                        )
+                        .replace(
+                            "Please provide the written investigation results and an updated copy of my consumer report.",
+                            "Please provide the verification response in writing, including the name and address of the original creditor and an itemization of the amount claimed.",
+                        )
+                        .replace(
+                            "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information.",
+                            "If you cannot verify the disputed information, please delete the tradeline from my credit files.",
                         )
                     )
 

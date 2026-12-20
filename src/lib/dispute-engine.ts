@@ -396,6 +396,7 @@ export function buildDisputePlan(input: {
       todayStr,
       docs,
       previousDisputeDate,
+      targetEntity: group.target,
     });
 
     if (group.target !== "CRA") {
@@ -444,6 +445,70 @@ export function buildDisputePlan(input: {
       fields.RECIPIENT_ADDRESS = recipient.address.toUpperCase();
       fields.BUREAU_NAME = recipient.name.toUpperCase();
       fields.BUREAU_ADDRESS = recipient.address.toUpperCase();
+
+      if (group.target === "FURNISHER") {
+        for (const field of [
+          "DISPUTE_REASON",
+          "REASON",
+          "INSTRUCTION",
+          "CORRECT_INFORMATION",
+          "REQUESTED_CORRECTION",
+        ]) {
+          fields[field] = fields[field]
+            .split(
+              `I request that ${recipient.name} conduct a reasonable reinvestigation of the following disputed fields:`
+            )
+            .join(
+              `I request that ${recipient.name} conduct an investigation of the following disputed fields:`
+            )
+            .split(
+              "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension."
+            )
+            .join(
+              "Please complete the investigation within the period prescribed by FCRA § 623(a)(8) and 12 C.F.R. § 1022.43, generally 30 days from receipt of this dispute, subject to any legally permitted extension."
+            )
+            .split("Please provide the written investigation results and an updated copy of my consumer report.")
+            .join(
+              "Please provide the written investigation results and notify the consumer reporting agencies of any correction."
+            )
+            .split(
+              "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information."
+            )
+            .join(
+              "Following completion of the investigation, I may request a description of the procedure used to determine the accuracy and completeness of the disputed information."
+            );
+        }
+      }
+
+      if (group.target === "DEBT_COLLECTOR") {
+        for (const field of [
+          "DISPUTE_REASON",
+          "REASON",
+          "INSTRUCTION",
+          "CORRECT_INFORMATION",
+          "REQUESTED_CORRECTION",
+        ]) {
+          fields[field] = fields[field]
+            .split(
+              `I request that ${recipient.name} conduct a reasonable reinvestigation of the following disputed fields:`
+            )
+            .join(`I request that ${recipient.name} provide verification of the following disputed fields:`)
+            .split(
+              "Please complete the reinvestigation within the period prescribed by FCRA § 611(a)(1), generally 30 days from receipt of this dispute, subject to any legally permitted extension."
+            )
+            .join(
+              "Please provide the verification required by FDCPA § 809(b), 15 U.S.C. § 1692g(b), within 30 days of receipt of this dispute. Until verification is provided, please cease collection of the disputed amount."
+            )
+            .split("Please provide the written investigation results and an updated copy of my consumer report.")
+            .join(
+              "Please provide the verification response in writing, including the name and address of the original creditor and an itemization of the amount claimed."
+            )
+            .split(
+              "Following completion of the reinvestigation, I may request, pursuant to FCRA § 611(a)(7), a description of the procedure used to determine the accuracy and completeness of the disputed information."
+            )
+            .join("If you cannot verify the disputed information, please delete the tradeline from my credit files.");
+        }
+      }
 
       if (group.target === "REGULATOR") {
         for (const field of [
