@@ -166,7 +166,9 @@ export async function runDisputeEngine(opts: {
     const created = await prisma.disputeLetter.create({
       data: {
         clientId: client.id,
-        reportId: latestReportId,
+        reportId:
+          engineClient.items.find((i) => i.id === letter.itemIds[0])?.reportId ||
+          latestReportId,
         round: plan.round,
         title: letter.title,
         recipientType: letter.recipientType,
@@ -182,7 +184,7 @@ export async function runDisputeEngine(opts: {
         attachedDocTypes: opts.options?.attachedDocTypes
           ? JSON.stringify(opts.options.attachedDocTypes)
           : null,
-        groupingMode: opts.options?.groupingMode || "AUTO",
+        groupingMode: (opts.options?.groupingMode || "AUTO").toUpperCase(),
         qualityReportJson: JSON.stringify(letter.quality),
         approvalStatus: "DRAFT",
       },
