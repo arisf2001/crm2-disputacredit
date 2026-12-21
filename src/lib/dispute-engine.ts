@@ -236,22 +236,24 @@ function letterTitle(
   templateCode: string,
   round: number,
   item: DisputeEngineItem,
-  client: DisputeEngineClient
+  client: DisputeEngineClient,
+  templateName = ""
 ): string {
+  const label = templateName || templateCode;
   if (target === "CRA") {
-    const label =
+    const bureau =
       item.bureau === "EQUIFAX"
         ? "Equifax"
         : item.bureau === "EXPERIAN"
           ? "Experian"
           : "TransUnion";
-    return `${templateCode} R${round} ${label}.pdf`;
+    return `${label} — ${bureau} (Ronda ${round})`;
   }
   if (target === "REGULATOR") {
-    return `${templateCode} ${client.fullName.replace(/[^A-Za-z0-9 ._-]/g, "").slice(0, 42)}.pdf`;
+    return `${label} — Queja CFPB (Ronda ${round})`;
   }
   const safeCreditor = item.creditorName.replace(/[^A-Za-z0-9 ._-]/g, "").slice(0, 42);
-  return `${templateCode} ${safeCreditor}.pdf`;
+  return `${label} — ${safeCreditor} (Ronda ${round})`;
 }
 
 function renderTemplate(template: string, vars: Record<string, string>): string {
@@ -586,7 +588,14 @@ export function buildDisputePlan(input: {
 
     letters.push({
       key,
-      title: letterTitle(group.target, group.templateCode, round, primary, client),
+      title: letterTitle(
+        group.target,
+        group.templateCode,
+        round,
+        primary,
+        client,
+        template.name
+      ),
       recipientType: recipient.recipientType,
       recipientName: recipient.name,
       recipientAddress: recipient.address,

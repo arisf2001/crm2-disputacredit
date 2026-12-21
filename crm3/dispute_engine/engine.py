@@ -549,17 +549,24 @@ def _recipient_for(target: str, item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _letter_title(target: str, template_code: str, round_number: int, item: dict[str, Any], client: dict[str, Any]) -> str:
+def _letter_title(
+    target: str,
+    template_code: str,
+    round_number: int,
+    item: dict[str, Any],
+    client: dict[str, Any],
+    template_name: str = "",
+) -> str:
+    label = template_name or template_code
     if target == "CRA":
-        label = {"EQUIFAX": "Equifax", "EXPERIAN": "Experian", "TRANSUNION": "TransUnion"}.get(
+        bureau = {"EQUIFAX": "Equifax", "EXPERIAN": "Experian", "TRANSUNION": "TransUnion"}.get(
             item.get("bureau") or "", "Bureau"
         )
-        return f"{template_code} R{round_number} {label}.pdf"
+        return f"{label} — {bureau} (Ronda {round_number})"
     if target == "REGULATOR":
-        safe = re.sub(r"[^A-Za-z0-9 ._-]", "", client.get("fullName") or "Consumer")[:42]
-        return f"{template_code} {safe}.pdf"
+        return f"{label} — Queja CFPB (Ronda {round_number})"
     safe = re.sub(r"[^A-Za-z0-9 ._-]", "", item.get("creditorName") or "Creditor")[:42]
-    return f"{template_code} {safe}.pdf"
+    return f"{label} — {safe} (Ronda {round_number})"
 
 
 def _render_template(template: str, fields: dict[str, str]) -> str:
@@ -872,7 +879,14 @@ def build_dispute_plan(
         letters.append(
             {
                 "key": key,
-                "title": _letter_title(group["target"], group["templateCode"], round_number, primary, client),
+                "title": _letter_title(
+                    group["target"],
+                    group["templateCode"],
+                    round_number,
+                    primary,
+                    client,
+                    template.get("name") or "",
+                ),
                 "recipientType": recipient["recipientType"],
                 "recipientName": recipient["name"],
                 "recipientAddress": recipient["address"],
