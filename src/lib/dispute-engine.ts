@@ -239,7 +239,7 @@ function letterTitle(
   client: DisputeEngineClient,
   templateName = ""
 ): string {
-  const label = templateName || templateCode;
+  const label = (templateName || templateCode).replace(/\s*\(R\d+\s+[A-Z_]+\)\s*$/, "").trim();
   if (target === "CRA") {
     const bureau =
       item.bureau === "EQUIFAX"

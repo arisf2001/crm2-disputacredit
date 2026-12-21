@@ -557,7 +557,7 @@ def _letter_title(
     client: dict[str, Any],
     template_name: str = "",
 ) -> str:
-    label = template_name or template_code
+    label = re.sub(r"\s*\(R\d+\s+[A-Z_]+\)\s*$", "", template_name or template_code).strip()
     if target == "CRA":
         bureau = {"EQUIFAX": "Equifax", "EXPERIAN": "Experian", "TRANSUNION": "TransUnion"}.get(
             item.get("bureau") or "", "Bureau"
